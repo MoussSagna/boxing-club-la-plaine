@@ -20,7 +20,8 @@ npm run lint
 - **Sur Vercel, à faire une fois :**
   1. *Storage* → *Create* → *Blob* → accès **Private**, puis relier l'espace au projet
      (préfixe `BCLP` ou `BLOB`) ;
-  2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum) ;
+  2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum), pour
+     *Production* et pour *Preview* : sans elle, les pages admin des aperçus restent fermées ;
   3. redéployer.
 
 ### Base de données (Neon)
