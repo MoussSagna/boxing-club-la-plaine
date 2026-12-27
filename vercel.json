@@ -6,7 +6,7 @@
   ],
   "headers": [
     {
-      "source": "/(admin|connexion|espace)",
+      "source": "/:space(admin|connexion|espace)/:path*",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "X-Frame-Options", "value": "DENY" }

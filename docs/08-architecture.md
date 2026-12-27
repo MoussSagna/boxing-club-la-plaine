@@ -69,9 +69,15 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Création :** par le club. La personne choisit son mot de passe avec un lien à usage unique, `/connexion#acces=<jeton>`. La table `access_links` ne garde que l'empreinte SHA-256 du jeton et une date d'expiration.
 - **Connexion :** `api/account.ts` et `api/password.ts`, logique dans `api/_lib/accounts.ts`. Mot de passe haché avec scrypt ; connexions dans la table `sessions`, cookie `bcp-compte` `HttpOnly`, `SameSite=Strict`, trente jours.
 - **Essais :** dix par adresse e-mail et par quart d'heure, que le compte existe ou non.
-- **Limite Vercel :** l'offre Hobby accepte 12 fonctions par déploiement (8 utilisées). Regrouper les nouvelles routes.
+- **Limite Vercel :** l'offre Hobby accepte 12 fonctions par déploiement (9 utilisées). Regrouper les nouvelles routes.
 
 ## Espace adhérent (/espace)
 - **Données :** `api/space.ts` renvoie les personnes du compte, leurs inscriptions et les cours annulés des quatorze prochains jours. Tables `members`, `registrations` (une ligne par personne et par saison) et `cancellations`.
 - **Cours :** les horaires restent dans `src/data/schedule.ts` ; `src/lib/calendar.ts` en fait des séances datées, à l'heure de Paris, selon la formule de chacun.
 - **Cadre :** `SpaceShell` n'affiche dans le menu que les pages déjà construites.
+
+## Admin Adhérents (/admin/adherents)
+- **API :** `api/admin/members.ts` (liste, ajout, modification, suppression, nouveau lien d'accès). Le jeton d'un lien n'est renvoyé qu'à sa création.
+- **Adresse e-mail :** elle désigne le compte. Deux personnes avec la même adresse partagent un compte ; changer l'adresse d'une personne seule corrige son compte, sinon la personne passe sur un autre compte.
+- **Statut :** « Actif » quand la licence est validée et le virement reçu pour la saison (`src/lib/members.ts`).
+- **Documents :** déplacés de `/admin` à `/admin/documents`, dans le même cadre (`SpaceShell`).

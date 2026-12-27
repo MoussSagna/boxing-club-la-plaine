@@ -19,6 +19,8 @@ export const ROUTES = {
   espace: '/espace',
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
+  adminAdherents: '/admin/adherents',
+  adminDocuments: '/admin/documents',
 } as const
 
 /** Navigation principale (header desktop + menu mobile). */

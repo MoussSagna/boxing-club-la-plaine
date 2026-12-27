@@ -369,6 +369,19 @@ export type Member = {
   registrations: Registration[]
 }
 
+/** Adhérent vu par le bureau. */
+export type AdminMember = Member & {
+  email: string
+  /** active : mot de passe choisi — pending : lien valable, pas encore utilisé — expired : lien à refaire */
+  access: 'active' | 'pending' | 'expired'
+}
+
+export type MembersUpdate = {
+  members: AdminMember[]
+  /** Jeton du lien d'accès qui vient d'être créé : il n'est affiché qu'une fois. */
+  token: string | null
+}
+
 export type Cancellation = {
   /** Identifiant de la séance (`src/data/schedule.ts`). */
   sessionId: string

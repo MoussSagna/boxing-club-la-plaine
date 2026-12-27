@@ -1,30 +1,26 @@
-import { CalendarDays, House, LogOut } from 'lucide-react'
+import { LogOut, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { AppLink } from '@/components/ui/link'
 import { ROUTES } from '@/data/navigation'
 import { SITE } from '@/data/site'
-import { signOut } from '@/lib/account-api'
-
-/** Une entrée par page déjà construite. « Planning » ouvre celui du site en attendant celui de l'espace. */
-const MENU = [
-  { label: 'Accueil', href: ROUTES.espace, Icon: House },
-  { label: 'Planning', href: ROUTES.planning, Icon: CalendarDays },
-]
 
 type SpaceShellProps = {
-  email?: string
-  onSignedOut: () => void
+  /** Nom de l'espace, pour les lecteurs d'écran. */
+  label: string
+  menu: { label: string; href: string; Icon: LucideIcon }[]
+  /** Qui est connecté. */
+  identity?: string
+  onSignOut: () => Promise<void>
   children: ReactNode
 }
 
-/** Cadre de l'espace adhérent : menu à gauche sur ordinateur, en bas de l'écran sur téléphone. */
-export function SpaceShell({ email, onSignedOut, children }: SpaceShellProps) {
+/** Cadre des espaces adhérent et bureau : menu à gauche sur ordinateur, en bas de l'écran sur téléphone. */
+export function SpaceShell({ label, menu, identity, onSignOut, children }: SpaceShellProps) {
   const [error, setError] = useState('')
 
-  const leave = () =>
-    signOut().then(onSignedOut, (cause: Error) => setError(cause.message))
+  const leave = () => onSignOut().catch((cause: Error) => setError(cause.message))
 
   return (
     <div data-theme="dark" className="min-h-dvh text-base lg:flex">
@@ -38,22 +34,22 @@ export function SpaceShell({ email, onSignedOut, children }: SpaceShellProps) {
           </span>
         </AppLink>
         <nav
-          aria-label="Espace adhérent"
+          aria-label={label}
           className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:flex-col lg:gap-1.5 lg:border-0 lg:p-0"
         >
-          {MENU.map(({ label, href, Icon }) => (
+          {menu.map(({ href, Icon, label: name }) => (
             <NavLink
               key={href}
               to={href}
               className="flex min-h-16 flex-col items-center justify-center gap-1 border-t-3 border-transparent text-xs font-medium aria-[current=page]:border-primary lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3.5 lg:rounded-control lg:border-0 lg:px-3.5 lg:text-sm lg:aria-[current=page]:bg-primary lg:aria-[current=page]:text-primary-foreground"
             >
               <Icon aria-hidden className="size-5.5" />
-              {label}
+              {name}
             </NavLink>
           ))}
         </nav>
         <div className="lg:mt-auto lg:border-t lg:border-border lg:pt-4">
-          <p className="hidden px-3.5 text-sm break-words text-muted-foreground lg:block">{email}</p>
+          <p className="hidden px-3.5 text-sm break-words text-muted-foreground lg:block">{identity}</p>
           <button
             type="button"
             onClick={() => void leave()}

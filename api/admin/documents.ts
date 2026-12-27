@@ -4,6 +4,7 @@ import type { ClubDocument, DocumentSpace } from '../../src/types/index.js'
 import { readDocuments, updateDocuments } from '../_lib/documents.js'
 import { assertSameOrigin, handle, HttpError, json } from '../_lib/http.js'
 import { readPdf } from '../_lib/pdf.js'
+import { readSeason } from '../_lib/season.js'
 import { requireSession } from '../_lib/session.js'
 import { deleteFile, saveFile } from '../_lib/storage.js'
 
@@ -25,13 +26,6 @@ const replace = (stored: ClubDocument[], document: ClubDocument) =>
   stored.some(({ id }) => id === document.id)
     ? stored.map((item) => (item.id === document.id ? document : item))
     : [...stored, document]
-
-function readSeason(value: unknown): string | null {
-  if (value === '' || value === null) return null
-  const match = typeof value === 'string' ? /^(\d{4})-(\d{4})$/.exec(value) : null
-  if (!match || Number(match[2]) !== Number(match[1]) + 1) throw new HttpError(400, 'Saison invalide.')
-  return match[0]
-}
 
 /** Nouveau document : rien n'est encore stocké, le fichier sera ajouté ensuite. */
 function createDocument(form: FormData): ClubDocument {
@@ -65,7 +59,7 @@ export const POST = handle(async (request) => {
   const file = form.get('file')
   if (!(file instanceof File) || file.size === 0) throw new HttpError(400, 'Choisissez un fichier PDF.')
 
-  const season = readSeason(form.get('season'))
+  const season = form.get('season') ? readSeason(form.get('season')) : null
   const content = await readPdf(file)
   const id = form.get('id')
   const created = id === null ? createDocument(form) : null

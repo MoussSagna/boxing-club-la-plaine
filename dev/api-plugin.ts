@@ -13,6 +13,7 @@ const ROUTES = [
   '/api/admin/session',
   '/api/admin/documents',
   '/api/admin/file',
+  '/api/admin/members',
 ]
 
 /**
