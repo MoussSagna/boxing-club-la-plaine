@@ -54,7 +54,7 @@ dev/api-plugin.ts     sert api/ avec `npm run dev`
 src/data/documents.ts liste de départ, partagée par le site et par api/
 ```
 
-- **Stockage :** Vercel Blob privé. `index.json` contient les documents modifiés ou ajoutés ; ceux qui n'y figurent pas viennent de `src/data/documents.ts`. En local : `.data/`.
+- **Stockage :** Vercel Blob privé, désigné par `BCLP_STORE_ID` (préfixe choisi dans Vercel) ou `BLOB_STORE_ID`. `index.json` contient les documents modifiés ou ajoutés ; ceux qui n'y figurent pas viennent de `src/data/documents.ts`. En local : `.data/`.
 - **Écritures simultanées :** `index.json` n'est écrit que s'il n'a pas changé depuis sa lecture (ETag), sinon la modification est rejouée.
 - **Connexion :** mot de passe partagé `ADMIN_PASSWORD`, cookie signé `HttpOnly`, `SameSite=Strict`, sept jours.
 - **Cache :** une minute pour la liste et les PDF publics ; aucun pour l'espace admin.
