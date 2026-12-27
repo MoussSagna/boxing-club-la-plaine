@@ -23,6 +23,20 @@ npm run lint
   2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum) ;
   3. redéployer.
 
+### Base de données (Neon)
+
+La liste des documents peut aller dans une base Postgres Neon ; les PDF restent dans Vercel Blob.
+Sans `DATABASE_URL`, rien ne change : la liste reste dans `index.json`.
+
+1. Copier `.env.example` en `.env.local`, avec les adresses de la branche Neon `dev`.
+2. `npm run db:migrate` crée ou met à jour les tables.
+3. `npm run dev` utilise alors cette base.
+
+Sur Vercel, `DATABASE_URL` vise la branche Neon `production` pour l'environnement *Production*, et la
+branche `dev` pour *Preview*. Migrer la base **avant** de déployer le code qui en dépend.
+
+Git : `dev` reçoit les pull requests ; `main` est la production.
+
 Changer `ADMIN_PASSWORD` puis redéployer déconnecte tout le monde. Détails : `docs/08-architecture.md`.
 
 La documentation du projet (source de vérité) se trouve dans [`docs/`](docs/).

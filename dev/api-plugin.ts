@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web'
-import type { Plugin } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
 
 type Handler = (request: Request) => Promise<Response>
 
@@ -9,6 +9,7 @@ const ROUTES = ['/api/documents', '/api/document', '/api/admin/session', '/api/a
 /**
  * Développement seulement : sert les fonctions de `api/` avec `npm run dev`, comme Vercel en
  * production. Les fichiers déposés vont dans `.data/` (ignoré par Git).
+ * Avec DATABASE_URL dans `.env.local`, la liste des documents va dans cette base.
  * Mot de passe local : `ADMIN_PASSWORD` s'il est défini, sinon `boxe-en-local`.
  */
 export function devApi(): Plugin {
@@ -17,6 +18,9 @@ export function devApi(): Plugin {
     apply: 'serve',
     configureServer(server) {
       process.env.BCP_LOCAL_STORAGE = '1'
+      for (const [name, value] of Object.entries(loadEnv(server.config.mode, server.config.envDir || process.cwd(), ['DATABASE_URL', 'ADMIN_PASSWORD']))) {
+        process.env[name] ??= value
+      }
       process.env.ADMIN_PASSWORD ??= 'boxe-en-local'
 
       server.middlewares.use(async (req, res, next) => {

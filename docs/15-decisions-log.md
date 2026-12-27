@@ -786,3 +786,24 @@ Chaque décision doit contenir :
 **Décision :** l'espace ne prévoit ni certificats médicaux remplis, ni dossiers d'inscription.
 **Raison :** ce sont des données de santé, avec des obligations propres.
 **Statut :** à valider.
+
+
+---
+
+## 2026-12-27 — Neon, branches dev et production
+
+### Neon plutôt que Supabase
+**Décision :** la base de données est un projet Postgres Neon, avec une branche `dev` et une branche `production`. Remplace « Vercel Blob privé plutôt que Supabase » pour la liste des documents ; les PDF restent dans Vercel Blob.
+**Raison :** choix du client. Le site va gérer des comptes adhérents, un planning et un suivi des paiements, et le client n'avait plus de projet Supabase gratuit disponible.
+**Impact :** offre gratuite : 1 Go, retour en arrière de 6 heures, aucune sauvegarde programmée.
+**Statut :** codé et essayé sur un Postgres local ; reste à relier au projet Neon.
+
+### Connexion par `pg`
+**Décision :** pilote `pg` avec un groupe de connexions, fermé par `attachDatabasePool`.
+**Raison :** recommandation de Neon pour les fonctions Vercel ; fonctionne aussi avec un Postgres local.
+**Statut :** appliqué.
+
+### Branches Git
+**Décision :** `dev` reçoit les pull requests, `main` est la production.
+**Raison :** demande du client ; `main` déploie déjà le site en ligne.
+**Statut :** appliqué.
