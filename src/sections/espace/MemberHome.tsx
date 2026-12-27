@@ -5,6 +5,7 @@ import { scheduleDays } from '@/data/schedule'
 import { getClubNow, getUpcomingSessions } from '@/lib/calendar'
 import { getCurrentSeason } from '@/lib/documents'
 import { CancelledCourses } from '@/sections/espace/CancelledCourses'
+import { getFormulas, getRegistration } from '@/sections/espace/formulas'
 import { NextCourse } from '@/sections/espace/NextCourse'
 import { RegistrationCards } from '@/sections/espace/RegistrationCards'
 import type { MemberSpace } from '@/types'
@@ -16,12 +17,12 @@ export function MemberHome({ space: { members, ...changes } }: { space: MemberSp
   const season = getCurrentSeason()
   const files = members.map((member) => ({
     member,
-    registration: member.registrations.find((item) => item.season === season),
+    registration: getRegistration(member, season),
   }))
   const upcoming = getUpcomingSessions({
     days: scheduleDays,
     changes,
-    formulas: files.flatMap(({ registration }) => registration?.formula ?? []),
+    formulas: getFormulas(members),
     now: getClubNow(),
   })
   const cancelled = upcoming.filter((session) => session.cancelled !== undefined)
@@ -72,7 +73,7 @@ export function MemberHome({ space: { members, ...changes } }: { space: MemberSp
           <h2 id="prochains-cours" className="display text-2xl leading-[1.3]">
             Prochains cours
           </h2>
-          <AppLink href={ROUTES.planning} variant="inline" className="py-2.5 text-sm font-semibold">
+          <AppLink href={ROUTES.espacePlanning} variant="inline" className="py-2.5 text-sm font-semibold">
             Voir tout le planning
           </AppLink>
         </div>

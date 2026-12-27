@@ -1,7 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SpaceButton } from '@/components/SpaceButton'
-import { IconButton } from '@/components/ui/icon-button'
+import { WeekBar } from '@/components/WeekBar'
 import { WeekCalendar } from '@/components/WeekCalendar'
 import { scheduleDays } from '@/data/schedule'
 import { useAdminAction } from '@/hooks/useAdminAction'
@@ -120,26 +119,7 @@ export function PlanningSection({ onExpired }: { onExpired: (notice: string) => 
       )}
 
       <div data-theme="cream" className="rounded-card p-4.5">
-        <div className="mb-4 flex flex-wrap items-center gap-2.5">
-          <IconButton aria-label="Semaine précédente" className="rounded-control" onClick={() => show(addDays(monday, -7))}>
-            <ChevronLeft aria-hidden />
-          </IconButton>
-          <IconButton aria-label="Semaine suivante" className="rounded-control" onClick={() => show(addDays(monday, 7))}>
-            <ChevronRight aria-hidden />
-          </IconButton>
-          <p role="status" className="ml-1 font-semibold">
-            Du {formatDay(monday, day)} au {formatDay(addDays(monday, 6), { ...day, year: 'numeric' })}
-          </p>
-          {monday !== getMonday(today) && (
-            <button
-              type="button"
-              onClick={() => show(getMonday(today))}
-              className="ml-auto min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4"
-            >
-              Cette semaine
-            </button>
-          )}
-        </div>
+        <WeekBar monday={monday} today={today} onChange={show} />
         {changes ? (
           <WeekCalendar
             monday={monday}

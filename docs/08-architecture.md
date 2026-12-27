@@ -89,4 +89,4 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 ## Admin Planning (/admin/planning)
 - **Source :** le planning officiel reste dans `src/data/schedule.ts`. La base ne garde que les changements : `cancellations` (une séance, un jour, une raison) et `courses` (cours ajoutés, une fois ou chaque semaine).
 - **Calcul :** `getDatedSessions` (`src/lib/calendar.ts`) réunit les deux. `WeekCalendar` affiche la semaine, en grille ou en liste.
-- **Visible par :** les adhérents connectés. La page publique `/planning` ne montre pas ces changements.
+- **Visible par :** les adhérents connectés, sur `/espace` et `/espace/planning` (`GET /api/space?from=…&to=…`, une semaine). La page publique `/planning` ne montre pas ces changements.

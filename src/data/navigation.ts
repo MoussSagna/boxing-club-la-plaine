@@ -17,6 +17,7 @@ export const ROUTES = {
   connexion: '/connexion',
   /** Espace adhérent, sur connexion, non indexé. */
   espace: '/espace',
+  espacePlanning: '/espace/planning',
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
   adminAdherents: '/admin/adherents',

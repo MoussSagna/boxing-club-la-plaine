@@ -105,6 +105,12 @@ export function getDatedSessions(
   )
 }
 
+/** Garde les séances de ces formules. Liste vide : toutes les séances. */
+export const filterSessions = (sessions: DatedSession[], formulas: Formula[]) =>
+  formulas.length === 0
+    ? sessions
+    : sessions.filter((session) => formulas.some((formula) => isFor(session, formula)))
+
 type UpcomingOptions = {
   days: ScheduleDay[]
   changes: PlanningChanges
@@ -115,6 +121,6 @@ type UpcomingOptions = {
 
 /** Séances des quatorze prochains jours, sans celles qui sont terminées. */
 export const getUpcomingSessions = ({ days, changes, formulas, now }: UpcomingOptions) =>
-  getDatedSessions(days, changes, now.day, 14)
-    .filter((session) => session.date > now.day || session.end > now.time)
-    .filter((session) => formulas.length === 0 || formulas.some((formula) => isFor(session, formula)))
+  filterSessions(getDatedSessions(days, changes, now.day, 14), formulas).filter(
+    (session) => session.date > now.day || session.end > now.time,
+  )

@@ -41,6 +41,7 @@ export function SpaceShell({ label, menu, identity, onSignOut, children }: Space
             <NavLink
               key={href}
               to={href}
+              end
               className="flex min-h-16 flex-col items-center justify-center gap-1 border-t-3 border-transparent text-xs font-medium aria-[current=page]:border-primary lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3.5 lg:rounded-control lg:border-0 lg:px-3.5 lg:text-sm lg:aria-[current=page]:bg-primary lg:aria-[current=page]:text-primary-foreground"
             >
               <Icon aria-hidden className="size-5.5" />
