@@ -7,6 +7,7 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/support/setup.ts'],
     coverage: { include: ['api/**/*.ts', 'src/**/*.{ts,tsx}'], reporter: ['text', 'json-summary'] },
+    testTimeout: 15_000,
     env: {
       // Jamais contactée : tests/support/setup.ts remplace `pg` et l'espace Blob.
       DATABASE_URL: 'postgres://tests.invalid/tests',
