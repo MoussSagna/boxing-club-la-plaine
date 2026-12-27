@@ -39,6 +39,13 @@ ne vaut que pour les déploiements suivants. Migrer la base **avant** de déploy
 
 Les comptes des adhérents (`/connexion`) ont besoin de cette base.
 
+### Tests
+
+- `npm test` lance tous les tests ; `npm run test:watch` les relance à chaque modification ;
+  `npm run test:coverage` mesure la part du code couverte.
+- Ils n'ont besoin ni de réseau, ni de base : Postgres tourne en mémoire, avec les vraies migrations.
+- GitHub les lance à chaque pull request (`.github/workflows/ci.yml`).
+
 Git : `dev` reçoit les pull requests ; `main` est la production.
 
 Changer `ADMIN_PASSWORD` puis redéployer déconnecte tout le monde. Détails : `docs/08-architecture.md`.

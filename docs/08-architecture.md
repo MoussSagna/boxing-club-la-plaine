@@ -90,3 +90,9 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Source :** le planning officiel reste dans `src/data/schedule.ts`. La base ne garde que les changements : `cancellations` (une séance, un jour, une raison) et `courses` (cours ajoutés, une fois ou chaque semaine).
 - **Calcul :** `getDatedSessions` (`src/lib/calendar.ts`) réunit les deux. `WeekCalendar` affiche la semaine, en grille ou en liste.
 - **Visible par :** les adhérents connectés, sur `/espace` et `/espace/planning` (`GET /api/space?from=…&to=…`, une semaine). La page publique `/planning` ne montre pas ces changements.
+
+## Tests (tests/)
+- **Outil :** Vitest. `tests/api` appelle les fonctions de `api/` ; `tests/pages` affiche les pages et clique comme un visiteur.
+- **Sans rien simuler d'autre que l'extérieur :** `tests/support/setup.ts` remplace `pg` par un Postgres en mémoire (PGlite, avec les migrations de `db/`) et Vercel Blob par un tableau. Une page testée appelle les vraies fonctions, qui lisent cette base.
+- **Droits :** `tests/api/access.test.ts` parcourt toutes les méthodes des fonctions du bureau. Une nouvelle fonction s'ajoute à sa liste `OFFICE`.
+- **Attention :** `vitest.config.ts` ne reprend pas `vite.config.ts`, dont le greffon local lirait `.env.local` et donc la vraie base.

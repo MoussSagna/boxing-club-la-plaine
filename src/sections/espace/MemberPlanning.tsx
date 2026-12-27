@@ -5,8 +5,9 @@ import { WeekCalendar } from '@/components/WeekCalendar'
 import { scheduleDays } from '@/data/schedule'
 import { getPlanning } from '@/lib/account-api'
 import { addDays, filterSessions, getClubNow, getDatedSessions, getMonday } from '@/lib/calendar'
+import { getCurrentSeason } from '@/lib/documents'
+import { getFormulas } from '@/lib/members'
 import { CancelledCourses } from '@/sections/espace/CancelledCourses'
-import { getFormulas } from '@/sections/espace/formulas'
 import type { MemberSpace, PlanningChanges } from '@/types'
 
 type MemberPlanningProps = {
@@ -20,7 +21,7 @@ type Week = { monday: string; changes?: PlanningChanges; error?: string }
 /** Planning de la semaine, avec les cours annulés ou ajoutés par le club. */
 export function MemberPlanning({ space, onError }: MemberPlanningProps) {
   const { day: today } = getClubNow()
-  const formulas = getFormulas(space.members)
+  const formulas = getFormulas(space.members, getCurrentSeason())
   const [monday, setMonday] = useState(() => getMonday(today))
   const [mine, setMine] = useState(formulas.length > 0)
   const [week, setWeek] = useState<Week | null>(null)
