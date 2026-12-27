@@ -49,13 +49,16 @@ api/                  fonctions Vercel
 ├── documents.ts      liste publique (page Inscription)
 ├── document.ts       PDF public : /documents/<id>.pdf
 ├── admin/            session, documents, file — connexion obligatoire (sauf ouverture de session)
-└── _lib/             session, stockage, PDF, HTTP
+└── _lib/             session, base (db), liste des documents, stockage, PDF, HTTP
+db/                   migrations SQL, appliquées par `npm run db:migrate`
 dev/api-plugin.ts     sert api/ avec `npm run dev`
 src/data/documents.ts liste de départ, partagée par le site et par api/
 ```
 
 - **Stockage :** Vercel Blob privé, désigné par `BCLP_STORE_ID` (préfixe choisi dans Vercel) ou `BLOB_STORE_ID`. `index.json` contient les documents modifiés ou ajoutés ; ceux qui n'y figurent pas viennent de `src/data/documents.ts`. En local : `.data/`.
 - **Écritures simultanées :** `index.json` n'est écrit que s'il n'a pas changé depuis sa lecture (ETag), sinon la modification est rejouée.
+- **Base Postgres (Neon) :** si `DATABASE_URL` est définie, la table `documents` remplace `index.json`. L'ancienne liste est reprise au premier enregistrement. Production et essais ont chacun leur branche Neon.
+- **Fichiers des aperçus Vercel :** l'espace Blob est commun. Un aperçu qui a sa base écrit dans `dev/` et ne supprime jamais un fichier de production.
 - **Connexion :** mot de passe partagé `ADMIN_PASSWORD`, cookie signé `HttpOnly`, `SameSite=Strict`, sept jours.
 - **Cache :** une minute pour la liste et les PDF publics ; aucun pour l'espace admin.
 - **Limites :** PDF de 4 Mo au plus (une requête Vercel est limitée à 4,5 Mo). Le dépôt GitHub est public : aucun document interne n'y entre.

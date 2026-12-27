@@ -3,12 +3,14 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BlobPreconditionFailedError, del, get, put } from '@vercel/blob'
 import type { ClubDocument } from '../../src/types/index.js'
+import { hasDatabase } from './db.js'
 import { HttpError } from './http.js'
 
 /*
  * Stockage des documents : un espace Vercel Blob PRIVÉ.
- *   index.json              → la liste des documents modifiés ou ajoutés ;
- *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt.
+ *   index.json              → la liste des documents, tant qu'aucune base n'est configurée (voir documents.ts) ;
+ *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt ;
+ *   dev/documents/…         → les fichiers déposés hors production, quand une base est configurée.
  * Rien n'est lisible sans passer par les fonctions de `api/`.
  *
  * En développement (`npm run dev`), les mêmes données vont dans le dossier local `.data/`.
@@ -17,6 +19,13 @@ import { HttpError } from './http.js'
 const INDEX = 'index.json'
 const LOCAL = join(process.cwd(), '.data')
 const ATTEMPTS = 4
+
+/**
+ * L'espace Blob est commun à la production et aux aperçus Vercel. Quand un aperçu a sa propre base,
+ * ses fichiers vont dans `dev/`, et il ne supprime jamais ceux de la production.
+ */
+const isPreview = () =>
+  Boolean(process.env.VERCEL) && process.env.VERCEL_ENV !== 'production' && hasDatabase()
 
 const isLocal = () => process.env.BCP_LOCAL_STORAGE === '1' && !process.env.VERCEL
 
@@ -94,7 +103,7 @@ export async function updateIndex(change: (documents: ClubDocument[]) => ClubDoc
 }
 
 export async function saveFile(id: string, content: Uint8Array<ArrayBuffer>): Promise<string> {
-  const pathname = `documents/${id}/${randomUUID()}.pdf`
+  const pathname = `${isPreview() ? 'dev/' : ''}documents/${id}/${randomUUID()}.pdf`
   if (isLocal()) {
     await writeLocal(pathname, content)
   } else {
@@ -118,6 +127,7 @@ export async function openFile(pathname: string): Promise<BodyInit | null> {
 
 /** Le document pointe déjà ailleurs : un échec ici laisse un fichier orphelin, sans autre effet. */
 export async function deleteFile(pathname: string) {
+  if (isPreview() && !pathname.startsWith('dev/')) return
   try {
     if (isLocal()) await rm(join(LOCAL, pathname), { force: true })
     else await del(pathname, getStore())
