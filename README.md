@@ -18,7 +18,8 @@ npm run lint
 - **En local :** `npm run dev`, puis http://localhost:5173/admin. Mot de passe : `boxe-en-local`.
   Les fichiers déposés vont dans `.data/`, ignoré par Git.
 - **Sur Vercel, à faire une fois :**
-  1. *Storage* → *Create* → *Blob* → accès **Private**, puis relier l'espace au projet ;
+  1. *Storage* → *Create* → *Blob* → accès **Private**, puis relier l'espace au projet
+     (préfixe `BCLP` ou `BLOB`) ;
   2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum) ;
   3. redéployer.
 

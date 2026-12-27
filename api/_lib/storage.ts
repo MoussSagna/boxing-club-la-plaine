@@ -20,13 +20,19 @@ const ATTEMPTS = 4
 
 const isLocal = () => process.env.BCP_LOCAL_STORAGE === '1' && !process.env.VERCEL
 
-function assertConfigured() {
-  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
-    throw new HttpError(
-      503,
-      'Le stockage n’est pas configuré : créez un espace Blob privé dans Vercel et reliez-le au projet.',
-    )
-  }
+/**
+ * Identifiants de l'espace Blob. Le préfixe `BCLP` a été choisi en reliant l'espace au projet dans
+ * Vercel ; `BLOB` est le préfixe par défaut.
+ */
+function getStore(): { storeId: string } | { token: string } {
+  const storeId = process.env.BCLP_STORE_ID || process.env.BLOB_STORE_ID
+  if (storeId) return { storeId }
+  const token = process.env.BCLP_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN
+  if (token) return { token }
+  throw new HttpError(
+    503,
+    'Le stockage n’est pas configuré : créez un espace Blob privé dans Vercel et reliez-le au projet.',
+  )
 }
 
 type Index = { documents: ClubDocument[]; etag?: string }
@@ -52,8 +58,7 @@ export async function readIndex({ fresh }: { fresh: boolean }): Promise<Index> {
     const content = await readLocal(INDEX)
     return { documents: content ? JSON.parse(content.toString()) : [] }
   }
-  assertConfigured()
-  const result = await get(INDEX, { access: 'private', useCache: !fresh })
+  const result = await get(INDEX, { ...getStore(), access: 'private', useCache: !fresh })
   if (result?.statusCode !== 200) return { documents: [] }
   const documents = (await new Response(result.stream).json()) as ClubDocument[]
   return { documents, etag: result.blob.etag }
@@ -74,6 +79,7 @@ export async function updateIndex(change: (documents: ClubDocument[]) => ClubDoc
     }
     try {
       await put(INDEX, content, {
+        ...getStore(),
         access: 'private',
         contentType: 'application/json',
         cacheControlMaxAge: 60,
@@ -92,8 +98,11 @@ export async function saveFile(id: string, content: Uint8Array<ArrayBuffer>): Pr
   if (isLocal()) {
     await writeLocal(pathname, content)
   } else {
-    assertConfigured()
-    await put(pathname, new Blob([content]), { access: 'private', contentType: 'application/pdf' })
+    await put(pathname, new Blob([content]), {
+      ...getStore(),
+      access: 'private',
+      contentType: 'application/pdf',
+    })
   }
   return pathname
 }
@@ -103,8 +112,7 @@ export async function openFile(pathname: string): Promise<BodyInit | null> {
     const content = await readLocal(pathname)
     return content && new Uint8Array(content)
   }
-  assertConfigured()
-  const result = await get(pathname, { access: 'private' })
+  const result = await get(pathname, { ...getStore(), access: 'private' })
   return result?.statusCode === 200 ? result.stream : null
 }
 
@@ -112,7 +120,7 @@ export async function openFile(pathname: string): Promise<BodyInit | null> {
 export async function deleteFile(pathname: string) {
   try {
     if (isLocal()) await rm(join(LOCAL, pathname), { force: true })
-    else await del(pathname)
+    else await del(pathname, getStore())
   } catch (error) {
     console.error('Fichier non supprimé :', pathname, error)
   }
