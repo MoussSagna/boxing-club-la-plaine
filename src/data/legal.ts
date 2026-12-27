@@ -11,8 +11,9 @@ import type { LegalPageContent, LegalRow } from '@/types'
  *
  * La politique de confidentialité décrit UNIQUEMENT ce que le site fait réellement
  * (état vérifié dans le code et dans le navigateur) :
- *   - aucun formulaire ni compte pour les visiteurs, aucune mesure d'audience, aucune publicité ;
- *   - aucun cookie pour les visiteurs ; un cookie de connexion pour le bureau, sur /admin ;
+ *   - aucun compte pour les visiteurs, aucune mesure d'audience, aucune publicité ;
+ *   - comptes des adhérents, créés par le club : e-mail et empreinte du mot de passe (base Neon, Francfort) ;
+ *   - aucun cookie pour les visiteurs ; un cookie de connexion pour les adhérents et pour le bureau ;
  *   - un seul stockage local : la position de défilement, en mémoire de session ;
  *   - polices et images servies par le site lui-même ;
  *   - liens sortants : espace licence FFB, service de cartographie, RIB du club.
@@ -92,11 +93,10 @@ export const PRIVACY_POLICY: LegalPageContent = {
       id: 'collecte',
       title: 'Ce que ce site collecte',
       paragraphs: [
-        'Ce site est un site d’information. Il ne collecte aucune donnée personnelle par lui-même.',
+        'La consultation du site ne collecte aucune donnée personnelle. Seuls les adhérents qui ont un accès, créé par le club, ont des données enregistrées : leur adresse e-mail et leur mot de passe, conservé sous une forme illisible.',
       ],
       items: [
-        'Aucun formulaire en ligne.',
-        'Aucun compte pour les visiteurs. Un espace de gestion des documents est réservé au bureau du club.',
+        'Aucun compte pour les visiteurs. Un espace de gestion est réservé au bureau du club.',
         'Aucun outil de mesure d’audience ni de suivi.',
         'Aucune publicité.',
       ],
@@ -115,7 +115,7 @@ export const PRIVACY_POLICY: LegalPageContent = {
       title: 'Cookies',
       paragraphs: [
         'La visite de ce site ne dépose aucun cookie. Aucun consentement n’est donc demandé.',
-        'Seul l’espace réservé au bureau du club utilise un cookie de connexion. Il est strictement nécessaire à cet accès, ne sert à aucun suivi et expire au bout de sept jours.',
+        'Les adhérents et le bureau du club ont un cookie de connexion lorsqu’ils se connectent. Il est strictement nécessaire à cet accès, ne sert à aucun suivi et expire au bout de trente jours pour les adhérents, sept jours pour le bureau.',
         'Pour retrouver votre position dans une page lorsque vous revenez en arrière, le site mémorise la position de défilement dans votre navigateur. Cette information ne contient aucune donnée personnelle, n’est transmise à personne et disparaît à la fermeture de l’onglet.',
       ],
     },

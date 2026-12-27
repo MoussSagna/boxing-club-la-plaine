@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
-  AdminError,
   deleteDocument,
   getDocuments,
   setHidden,
   signOut,
   uploadDocument,
 } from '@/lib/admin-api'
+import { ApiError } from '@/lib/api'
 import { getCategoryLabel, getCurrentSeason, getStatus, needsAction, normalize } from '@/lib/documents'
 import { cn } from '@/lib/utils'
 import { AdminHeader } from '@/sections/admin/AdminHeader'
@@ -55,7 +55,7 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
         setMessage({ kind: 'success', text: success })
       }
     } catch (error) {
-      if (error instanceof AdminError && error.status === 401) return onSignedOut(error.message)
+      if (error instanceof ApiError && error.status === 401) return onSignedOut(error.message)
       setMessage({ kind: 'error', text: (error as Error).message })
     } finally {
       setPending(false)

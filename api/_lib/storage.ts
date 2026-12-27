@@ -3,14 +3,13 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BlobPreconditionFailedError, del, get, put } from '@vercel/blob'
 import type { ClubDocument } from '../../src/types/index.js'
-import { hasDatabase } from './db.js'
 import { HttpError } from './http.js'
 
 /*
  * Stockage des documents : un espace Vercel Blob PRIVÉ.
  *   index.json              → la liste des documents, tant qu'aucune base n'est configurée (voir documents.ts) ;
  *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt ;
- *   dev/documents/…         → les fichiers déposés hors production, quand une base est configurée.
+ *   dev/documents/…         → les fichiers déposés depuis un aperçu Vercel.
  * Rien n'est lisible sans passer par les fonctions de `api/`.
  *
  * En développement (`npm run dev`), les mêmes données vont dans le dossier local `.data/`.
@@ -21,11 +20,10 @@ const LOCAL = join(process.cwd(), '.data')
 const ATTEMPTS = 4
 
 /**
- * L'espace Blob est commun à la production et aux aperçus Vercel. Quand un aperçu a sa propre base,
- * ses fichiers vont dans `dev/`, et il ne supprime jamais ceux de la production.
+ * L'espace Blob est commun à la production et aux aperçus Vercel. Un aperçu range ses fichiers dans
+ * `dev/`, et ne modifie jamais ceux de la production : sans base à lui, il ne peut rien enregistrer.
  */
-const isPreview = () =>
-  Boolean(process.env.VERCEL) && process.env.VERCEL_ENV !== 'production' && hasDatabase()
+const isPreview = () => Boolean(process.env.VERCEL) && process.env.VERCEL_ENV !== 'production'
 
 const isLocal = () => process.env.BCP_LOCAL_STORAGE === '1' && !process.env.VERCEL
 
@@ -78,6 +76,9 @@ export async function readIndex({ fresh }: { fresh: boolean }): Promise<Index> {
  * le stockage : on relit la liste et on rejoue la modification, pour ne rien écraser.
  */
 export async function updateIndex(change: (documents: ClubDocument[]) => ClubDocument[]) {
+  if (isPreview()) {
+    throw new HttpError(503, 'Cet aperçu n’a pas de base de données : définissez DATABASE_URL dans Vercel (Preview).')
+  }
   for (let attempt = 1; ; attempt++) {
     const { documents, etag } = await readIndex({ fresh: true })
     const next = change(documents)

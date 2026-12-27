@@ -807,3 +807,23 @@ Chaque décision doit contenir :
 **Décision :** `dev` reçoit les pull requests, `main` est la production.
 **Raison :** demande du client ; `main` déploie déjà le site en ligne.
 **Statut :** appliqué.
+
+
+---
+
+## 2026-12-27 — Connexion des adhérents
+
+### Une page à la fois
+**Décision :** chaque page de la maquette a sa pull request vers `dev`, vue par le client avant la suivante.
+**Raison :** demande du client.
+**Statut :** appliqué, en commençant par `/connexion`.
+
+### Lien à usage unique, sans envoi d'e-mail par le site
+**Décision :** le bureau transmet lui-même le lien d'accès ; un mot de passe oublié se règle en demandant un nouveau lien.
+**Raison :** envoyer des e-mails demanderait un service et un domaine configuré en plus.
+**Statut :** à valider ; l'écran du bureau qui crée ces liens viendra avec la page Adhérents.
+
+### Un compte, plusieurs adhérents
+**Décision :** l'adresse e-mail identifie un compte, qui pourra suivre plusieurs personnes (un parent et ses enfants).
+**Raison :** les cours 6/11 ans et 12/16 ans concernent des mineurs.
+**Statut :** à valider.

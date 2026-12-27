@@ -343,6 +343,9 @@ export type PublicDocument = {
   href: string | null
 }
 
+/** Compte d'un adhérent, créé par le club. */
+export type Account = { email: string }
+
 /** Fragment de texte ; `strong` le met en évidence typographiquement. */
 export type TextPart = { text: string; strong?: boolean }
 

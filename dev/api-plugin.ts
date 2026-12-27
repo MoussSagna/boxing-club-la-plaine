@@ -4,7 +4,15 @@ import { loadEnv, type Plugin } from 'vite'
 
 type Handler = (request: Request) => Promise<Response>
 
-const ROUTES = ['/api/documents', '/api/document', '/api/admin/session', '/api/admin/documents', '/api/admin/file']
+const ROUTES = [
+  '/api/documents',
+  '/api/document',
+  '/api/account',
+  '/api/password',
+  '/api/admin/session',
+  '/api/admin/documents',
+  '/api/admin/file',
+]
 
 /**
  * Développement seulement : sert les fonctions de `api/` avec `npm run dev`, comme Vercel en

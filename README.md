@@ -35,6 +35,8 @@ Sans `DATABASE_URL`, rien ne change : la liste reste dans `index.json`.
 Sur Vercel, `DATABASE_URL` vise la branche Neon `production` pour l'environnement *Production*, et la
 branche `dev` pour *Preview*. Migrer la base **avant** de déployer le code qui en dépend.
 
+Les comptes des adhérents (`/connexion`) ont besoin de cette base.
+
 Git : `dev` reçoit les pull requests ; `main` est la production.
 
 Changer `ADMIN_PASSWORD` puis redéployer déconnecte tout le monde. Détails : `docs/08-architecture.md`.
