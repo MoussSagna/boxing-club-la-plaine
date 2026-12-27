@@ -1,5 +1,5 @@
 import { request, sendJson } from '@/lib/api'
-import type { ClubDocument, Formula, MembersUpdate } from '@/types'
+import type { ClubDocument, Formula, MembersUpdate, Registration } from '@/types'
 
 export const getSession = () => request<{ connected: boolean }>('admin/session')
 export const signIn = (password: string) => request('admin/session', sendJson('POST', { password }))
@@ -27,6 +27,10 @@ export const addMember = (input: MemberInput) =>
   request<MembersUpdate>('admin/members', sendJson('POST', input))
 export const updateMember = (id: string, input: MemberInput) =>
   request<MembersUpdate>('admin/members', sendJson('PATCH', { id, ...input }))
+export type RegistrationInput = Omit<Registration, 'formula' | 'licenceNumber'> & { licenceNumber: string }
+
+export const updateRegistration = (memberId: string, input: RegistrationInput) =>
+  request<MembersUpdate>('admin/members', sendJson('PUT', { id: memberId, ...input }))
 export const createLink = (memberId: string) =>
   request<MembersUpdate>('admin/members', sendJson('POST', { linkFor: memberId }))
 export const deleteMember = (id: string) =>

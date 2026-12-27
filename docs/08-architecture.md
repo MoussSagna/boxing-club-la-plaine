@@ -81,3 +81,7 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Adresse e-mail :** elle désigne le compte. Deux personnes avec la même adresse partagent un compte ; changer l'adresse d'une personne seule corrige son compte, sinon la personne passe sur un autre compte.
 - **Statut :** « Actif » quand la licence est validée et le virement reçu pour la saison (`src/lib/members.ts`).
 - **Documents :** déplacés de `/admin` à `/admin/documents`, dans le même cadre (`SpaceShell`).
+
+## Admin Inscriptions (/admin/inscriptions)
+- Numéro et validation de la licence, montant et date du virement, pour la saison choisie. Le bureau coche le virement à la main ; aucun paiement en ligne.
+- Même fonction que la page Adhérents (`PUT /api/admin/members`), même liste (`src/hooks/useMembers.ts`).

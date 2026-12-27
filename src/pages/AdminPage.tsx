@@ -1,4 +1,4 @@
-import { FileText, Users } from 'lucide-react'
+import { FileText, IdCard, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { SpaceShell } from '@/components/SpaceShell'
@@ -8,12 +8,14 @@ import { getSession, signOut } from '@/lib/admin-api'
 import { AdminDashboard } from '@/sections/admin/AdminDashboard'
 import { AdminLogin } from '@/sections/admin/AdminLogin'
 import { MembersSection } from '@/sections/admin/members/MembersSection'
+import { RegistrationsSection } from '@/sections/admin/registrations/RegistrationsSection'
 
 type Session = { state: 'checking' } | { state: 'connected' } | { state: 'signed-out'; notice: string }
 
 /** Une entrée par page déjà construite. */
 const MENU = [
   { label: 'Adhérents', href: ROUTES.adminAdherents, Icon: Users, Section: MembersSection },
+  { label: 'Inscriptions', href: ROUTES.adminInscriptions, Icon: IdCard, Section: RegistrationsSection },
   { label: 'Documents', href: ROUTES.adminDocuments, Icon: FileText, Section: AdminDashboard },
 ]
 
