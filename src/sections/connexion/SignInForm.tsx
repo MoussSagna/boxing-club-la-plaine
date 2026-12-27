@@ -1,13 +1,13 @@
 import { Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { SpaceButton } from '@/components/SpaceButton'
 import { AppLink } from '@/components/ui/link'
 import { CONTACT, EMAIL_HREF } from '@/data/contact'
 import { ROUTES } from '@/data/navigation'
 import { signIn } from '@/lib/account-api'
-import { EmailField, FormError, PasswordField, SpaceButton } from '@/sections/connexion/fields'
-import type { Account } from '@/types'
+import { EmailField, FormError, PasswordField } from '@/sections/connexion/fields'
 
-export function SignInForm({ onSignedIn }: { onSignedIn: (account: Account) => void }) {
+export function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [forgotten, setForgotten] = useState(false)
@@ -18,7 +18,8 @@ export function SignInForm({ onSignedIn }: { onSignedIn: (account: Account) => v
     setPending(true)
     setError('')
     try {
-      onSignedIn((await signIn(String(form.get('email')), String(form.get('password')))).account)
+      await signIn(String(form.get('email')), String(form.get('password')))
+      onSignedIn()
     } catch (cause) {
       setError((cause as Error).message)
       setPending(false)

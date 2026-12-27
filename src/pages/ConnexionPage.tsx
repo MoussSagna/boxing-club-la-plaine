@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ROUTES } from '@/data/navigation'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { getAccount } from '@/lib/account-api'
-import { ConnectedPanel } from '@/sections/connexion/ConnectedPanel'
 import { ConnexionLayout } from '@/sections/connexion/ConnexionLayout'
 import { NewPasswordForm } from '@/sections/connexion/NewPasswordForm'
 import { SignInForm } from '@/sections/connexion/SignInForm'
-import type { Account } from '@/types'
 
 /** Le lien du club porte son jeton après `#` : il n'est ainsi jamais envoyé avec l'adresse de la page. */
 const LINK_PREFIX = '#acces='
@@ -18,40 +16,30 @@ export function ConnexionPage() {
   const { hash } = useLocation()
   const navigate = useNavigate()
   const token = hash.startsWith(LINK_PREFIX) ? hash.slice(LINK_PREFIX.length) : ''
-  // `undefined` : vérification en cours.
-  const [account, setAccount] = useState<Account | null>()
+  const [status, setStatus] = useState<'checking' | 'connected' | 'signed-out'>('checking')
 
   useEffect(() => {
     getAccount().then(
-      (response) => setAccount(response.account),
+      ({ account }) => setStatus(account ? 'connected' : 'signed-out'),
       // Le formulaire reste utilisable : l'envoi affichera l'erreur si elle persiste.
-      () => setAccount(null),
+      () => setStatus('signed-out'),
     )
   }, [])
 
-  function connect(next: Account) {
-    setAccount(next)
-    // Le lien a servi : il disparaît de l'adresse et de l'historique.
-    if (token) void navigate(ROUTES.connexion, { replace: true })
-  }
+  // `replace` : un lien qui a servi disparaît aussi de l'historique.
+  const enter = () => void navigate(ROUTES.espace, { replace: true })
 
   if (token) {
     return (
       <ConnexionLayout title="Bienvenue" subtitle="Votre mot de passe">
-        <NewPasswordForm token={token} onDone={connect} />
+        <NewPasswordForm token={token} onDone={enter} />
       </ConnexionLayout>
     )
   }
-  if (account) {
-    return (
-      <ConnexionLayout title="Connecté" subtitle="Espace adhérent">
-        <ConnectedPanel account={account} onSignedOut={() => setAccount(null)} />
-      </ConnexionLayout>
-    )
-  }
+  if (status === 'connected') return <Navigate to={ROUTES.espace} replace />
   return (
     <ConnexionLayout title="Connexion" subtitle="Espace adhérent">
-      {account === undefined ? <p role="status">Chargement…</p> : <SignInForm onSignedIn={connect} />}
+      {status === 'checking' ? <p role="status">Chargement…</p> : <SignInForm onSignedIn={enter} />}
     </ConnexionLayout>
   )
 }

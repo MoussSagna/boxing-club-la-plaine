@@ -15,6 +15,8 @@ export const ROUTES = {
   designSystem: '/design-system',
   /** Connexion des adhérents, non indexée. */
   connexion: '/connexion',
+  /** Espace adhérent, sur connexion, non indexé. */
+  espace: '/espace',
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
 } as const

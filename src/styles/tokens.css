@@ -15,6 +15,11 @@
   --color-dark-red: #8f0d22;
   --color-grey: #d6d2c8;
   --color-white: #ffffff;
+  /* États d'un dossier (espaces adhérent et bureau) : fond, puis texte. */
+  --color-ok: #cbe8ce;
+  --color-ok-text: #1b4d27;
+  --color-wait: #f7d99b;
+  --color-wait-text: #5c3b00;
 
   /* --- Typographie --- */
   --font-display: 'Anton', 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
