@@ -383,17 +383,38 @@ export type MembersUpdate = {
 }
 
 export type Cancellation = {
-  /** Identifiant de la séance (`src/data/schedule.ts`). */
+  /** Identifiant de la séance (`src/data/schedule.ts`) ou du cours ajouté. */
   sessionId: string
   /** AAAA-MM-JJ */
   day: string
   reason: string
 }
 
-export type MemberSpace = {
+/** À qui s'adresse un cours ajouté par le bureau. */
+export type Audience = 'bea-ba' | Formula
+
+/** Cours ajouté par le bureau, en plus du planning officiel. */
+export type AddedCourse = {
+  id: string
+  /** AAAA-MM-JJ */
+  firstDay: string
+  /** Chaque semaine à partir de `firstDay`, sinon ce jour-là seulement. */
+  weekly: boolean
+  start: string
+  end: string
+  audience: Audience
+  coachIds: string[]
+}
+
+/** Ce qui change le planning officiel sur une période. */
+export type PlanningChanges = {
+  cancellations: Cancellation[]
+  courses: AddedCourse[]
+}
+
+export type MemberSpace = PlanningChanges & {
   account: Account
   members: Member[]
-  cancellations: Cancellation[]
 }
 
 /** Fragment de texte ; `strong` le met en évidence typographiquement. */

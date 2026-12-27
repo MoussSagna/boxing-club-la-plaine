@@ -12,7 +12,7 @@ import type { MemberSpace } from '@/types'
 const PHOTO = '/assets/images/hero/hero'
 const NEXT_COURSES = 3
 
-export function MemberHome({ space: { members, cancellations } }: { space: MemberSpace }) {
+export function MemberHome({ space: { members, ...changes } }: { space: MemberSpace }) {
   const season = getCurrentSeason()
   const files = members.map((member) => ({
     member,
@@ -20,7 +20,7 @@ export function MemberHome({ space: { members, cancellations } }: { space: Membe
   }))
   const upcoming = getUpcomingSessions({
     days: scheduleDays,
-    cancellations,
+    changes,
     formulas: files.flatMap(({ registration }) => registration?.formula ?? []),
     now: getClubNow(),
   })

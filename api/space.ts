@@ -1,13 +1,16 @@
-import type { Cancellation, Member } from '../src/types/index.js'
+import type { Member } from '../src/types/index.js'
 import { requireAccount } from './_lib/accounts.js'
+import { getToday } from './_lib/day.js'
 import { getPool } from './_lib/db.js'
 import { handle, json } from './_lib/http.js'
 import { REGISTRATIONS } from './_lib/members.js'
+import { readPlanning } from './_lib/planning.js'
 
-/** Accueil de l'espace adhérent : les personnes du compte, et les cours annulés des deux semaines à venir. */
+/** Accueil de l'espace adhérent : les personnes du compte, et les changements du planning des deux semaines à venir. */
 export const GET = handle(async (request) => {
   const { id, email } = await requireAccount(request)
-  const [members, cancellations] = await Promise.all([
+  const today = getToday()
+  const [members, changes] = await Promise.all([
     getPool().query<Member>(
       `select members.id, first_name as "firstName", last_name as "lastName",
          ${REGISTRATIONS}
@@ -17,11 +20,7 @@ export const GET = handle(async (request) => {
        order by members.created_at, members.id`,
       [id],
     ),
-    getPool().query<Cancellation>(
-      `select session_id as "sessionId", day::text, reason from cancellations
-       where day between (now() at time zone 'Europe/Paris')::date and (now() at time zone 'Europe/Paris')::date + 13
-       order by day, session_id`,
-    ),
+    readPlanning(today, getToday(13)),
   ])
-  return json({ account: { email }, members: members.rows, cancellations: cancellations.rows })
+  return json({ account: { email }, members: members.rows, ...changes })
 })

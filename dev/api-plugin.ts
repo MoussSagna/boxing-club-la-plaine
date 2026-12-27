@@ -14,6 +14,7 @@ const ROUTES = [
   '/api/admin/documents',
   '/api/admin/file',
   '/api/admin/members',
+  '/api/admin/planning',
 ]
 
 /**

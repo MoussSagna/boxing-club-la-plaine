@@ -69,7 +69,7 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Création :** par le club. La personne choisit son mot de passe avec un lien à usage unique, `/connexion#acces=<jeton>`. La table `access_links` ne garde que l'empreinte SHA-256 du jeton et une date d'expiration.
 - **Connexion :** `api/account.ts` et `api/password.ts`, logique dans `api/_lib/accounts.ts`. Mot de passe haché avec scrypt ; connexions dans la table `sessions`, cookie `bcp-compte` `HttpOnly`, `SameSite=Strict`, trente jours.
 - **Essais :** dix par adresse e-mail et par quart d'heure, que le compte existe ou non.
-- **Limite Vercel :** l'offre Hobby accepte 12 fonctions par déploiement (9 utilisées). Regrouper les nouvelles routes.
+- **Limite Vercel :** l'offre Hobby accepte 12 fonctions par déploiement (10 utilisées). Regrouper les nouvelles routes.
 
 ## Espace adhérent (/espace)
 - **Données :** `api/space.ts` renvoie les personnes du compte, leurs inscriptions et les cours annulés des quatorze prochains jours. Tables `members`, `registrations` (une ligne par personne et par saison) et `cancellations`.
@@ -85,3 +85,8 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 ## Admin Inscriptions (/admin/inscriptions)
 - Numéro et validation de la licence, montant et date du virement, pour la saison choisie. Le bureau coche le virement à la main ; aucun paiement en ligne.
 - Même fonction que la page Adhérents (`PUT /api/admin/members`), même liste (`src/hooks/useMembers.ts`).
+
+## Admin Planning (/admin/planning)
+- **Source :** le planning officiel reste dans `src/data/schedule.ts`. La base ne garde que les changements : `cancellations` (une séance, un jour, une raison) et `courses` (cours ajoutés, une fois ou chaque semaine).
+- **Calcul :** `getDatedSessions` (`src/lib/calendar.ts`) réunit les deux. `WeekCalendar` affiche la semaine, en grille ou en liste.
+- **Visible par :** les adhérents connectés. La page publique `/planning` ne montre pas ces changements.
