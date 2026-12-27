@@ -821,7 +821,7 @@ Chaque décision doit contenir :
 ### Lien à usage unique, sans envoi d'e-mail par le site
 **Décision :** le bureau transmet lui-même le lien d'accès ; un mot de passe oublié se règle en demandant un nouveau lien.
 **Raison :** envoyer des e-mails demanderait un service et un domaine configuré en plus.
-**Statut :** à valider ; l'écran du bureau qui crée ces liens viendra avec la page Adhérents.
+**Statut :** à valider ; les liens se créent dans `/admin/adherents` et sont valables 14 jours.
 
 ### Un compte, plusieurs adhérents
 **Décision :** l'adresse e-mail identifie un compte, qui pourra suivre plusieurs personnes (un parent et ses enfants).

@@ -1,22 +1,9 @@
 import type { ReactNode } from 'react'
+import { StatusBadge } from '@/components/StatusBadge'
 import { AppLink } from '@/components/ui/link'
 import { ROUTES } from '@/data/navigation'
 import { FORMULAS, formatDay } from '@/lib/calendar'
-import { cn } from '@/lib/utils'
 import type { Member, Registration } from '@/types'
-
-function Badge({ done, children }: { done: boolean; children: ReactNode }) {
-  return (
-    <span
-      className={cn(
-        'inline-block rounded-control px-2.5 py-1 text-sm font-semibold',
-        done ? 'bg-ok text-ok-text' : 'bg-wait text-wait-text',
-      )}
-    >
-      {children}
-    </span>
-  )
-}
 
 function Card({ label, value, children }: { label: string; value: string; children: ReactNode }) {
   return (
@@ -62,15 +49,15 @@ export function RegistrationCards({ member, registration, season }: Registration
             label="Licence FFB"
             value={registration.licenceNumber ? `N° ${registration.licenceNumber}` : 'Numéro à venir'}
           >
-            <Badge done={registration.licenceValidated}>
+            <StatusBadge done={registration.licenceValidated}>
               {registration.licenceValidated ? 'Validée' : 'En attente'}
-            </Badge>
+            </StatusBadge>
           </Card>
           <Card
             label="Règlement"
             value={registration.amountCents === null ? 'Montant à venir' : formatAmount(registration.amountCents)}
           >
-            <Badge done={registration.paidOn !== null}>{registration.paidOn ? 'Reçu' : 'En attente'}</Badge>
+            <StatusBadge done={registration.paidOn !== null}>{registration.paidOn ? 'Reçu' : 'En attente'}</StatusBadge>
             <p className="text-sm">
               {registration.paidOn ? (
                 `Virement reçu le ${formatDay(registration.paidOn, { day: 'numeric', month: 'long', year: 'numeric' })}.`

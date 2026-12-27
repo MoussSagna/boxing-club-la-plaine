@@ -10,6 +10,7 @@ import { HttpError } from './http.js'
 
 const COOKIE = 'bcp-compte'
 const SESSION_DAYS = 30
+const LINK_DAYS = 14
 const MAX_ATTEMPTS = 10
 const ATTEMPTS_WINDOW = '15 minutes'
 const MIN_PASSWORD = 10
@@ -38,7 +39,7 @@ async function checkPassword(password: string, stored: string | null | undefined
   return expected.length === actual.length && timingSafeEqual(expected, actual)
 }
 
-function requireDatabase() {
+export function requireDatabase() {
   if (!hasDatabase()) {
     throw new HttpError(503, 'Les comptes ne sont pas configurés : définissez DATABASE_URL dans Vercel.')
   }
@@ -130,6 +131,18 @@ export async function signOut(request: Request) {
     await getPool().query('delete from sessions where token_hash = $1', [digest(token)])
   }
   return cookie('', 0)
+}
+
+/** Crée le lien à usage unique d'un compte, à la place du précédent, et renvoie son jeton. */
+export async function createAccessLink(db: Pick<ReturnType<typeof getPool>, 'query'>, accountId: string) {
+  const token = createToken()
+  await db.query(
+    `insert into access_links (account_id, token_hash, expires_at)
+     values ($1, $2, now() + make_interval(days => $3))
+     on conflict (account_id) do update set token_hash = excluded.token_hash, expires_at = excluded.expires_at`,
+    [accountId, digest(token), LINK_DAYS],
+  )
+  return token
 }
 
 /** Enregistre le mot de passe choisi avec le lien reçu, déconnecte les autres appareils et connecte celui-ci. */

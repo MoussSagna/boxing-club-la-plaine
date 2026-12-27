@@ -1,15 +1,27 @@
+import { FileText, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Navigate, useParams } from 'react-router'
+import { SpaceShell } from '@/components/SpaceShell'
 import { ROUTES } from '@/data/navigation'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { getSession } from '@/lib/admin-api'
+import { getSession, signOut } from '@/lib/admin-api'
 import { AdminDashboard } from '@/sections/admin/AdminDashboard'
 import { AdminLogin } from '@/sections/admin/AdminLogin'
+import { MembersSection } from '@/sections/admin/members/MembersSection'
 
 type Session = { state: 'checking' } | { state: 'connected' } | { state: 'signed-out'; notice: string }
 
-/** Espace du bureau : gestion des documents. Non indexé, absent de la navigation. */
+/** Une entrée par page déjà construite. */
+const MENU = [
+  { label: 'Adhérents', href: ROUTES.adminAdherents, Icon: Users, Section: MembersSection },
+  { label: 'Documents', href: ROUTES.adminDocuments, Icon: FileText, Section: AdminDashboard },
+]
+
+/** Espace du bureau. Non indexé, absent de la navigation. */
 export function AdminPage() {
-  usePageMeta({ title: 'Espace admin', path: ROUTES.admin, noindex: true })
+  const { section } = useParams()
+  const page = MENU.find(({ href }) => href === `${ROUTES.admin}/${section}`)
+  usePageMeta({ title: page ? `${page.label}, espace admin` : 'Espace admin', path: ROUTES.admin, noindex: true })
   const [session, setSession] = useState<Session>({ state: 'checking' })
 
   useEffect(() => {
@@ -20,6 +32,13 @@ export function AdminPage() {
     )
   }, [])
 
+  const close = (notice: string) => setSession({ state: 'signed-out', notice })
+
+  async function leave() {
+    await signOut()
+    close('')
+  }
+
   if (session.state === 'checking') {
     return (
       <p role="status" className="p-(--gutter)">
@@ -27,10 +46,15 @@ export function AdminPage() {
       </p>
     )
   }
-  if (session.state === 'connected') {
-    return <AdminDashboard onSignedOut={(notice) => setSession({ state: 'signed-out', notice })} />
+  if (session.state === 'signed-out') {
+    return (
+      <AdminLogin notice={session.notice} onSignedIn={() => setSession({ state: 'connected' })} />
+    )
   }
+  if (!page) return <Navigate to={ROUTES.adminAdherents} replace />
   return (
-    <AdminLogin notice={session.notice} onSignedIn={() => setSession({ state: 'connected' })} />
+    <SpaceShell label="Espace admin" menu={MENU} identity="Bureau du club" onSignOut={leave}>
+      <page.Section onExpired={close} />
+    </SpaceShell>
   )
 }

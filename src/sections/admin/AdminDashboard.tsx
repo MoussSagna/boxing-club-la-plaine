@@ -4,7 +4,6 @@ import {
   deleteDocument,
   getDocuments,
   setHidden,
-  signOut,
   uploadDocument,
 } from '@/lib/admin-api'
 import { ApiError } from '@/lib/api'
@@ -34,7 +33,7 @@ const NEW = 'new'
 
 type Message = { kind: 'success' | 'error'; text: string }
 
-export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) => void }) {
+export function AdminDashboard({ onExpired }: { onExpired: (notice: string) => void }) {
   const [documents, setDocuments] = useState<ClubDocument[] | null>(null)
   const [space, setSpace] = useState<DocumentSpace>('site')
   const [season, setSeason] = useState(getCurrentSeason)
@@ -55,7 +54,7 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
         setMessage({ kind: 'success', text: success })
       }
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) return onSignedOut(error.message)
+      if (error instanceof ApiError && error.status === 401) return onExpired(error.message)
       setMessage({ kind: 'error', text: (error as Error).message })
     } finally {
       setPending(false)
@@ -67,15 +66,6 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
     void run(getDocuments)
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
-
-  async function leave() {
-    try {
-      await signOut()
-      onSignedOut('')
-    } catch (error) {
-      setMessage({ kind: 'error', text: (error as Error).message })
-    }
-  }
 
   const all = documents ?? []
   const onSite = all.filter((document) => document.space === 'site')
@@ -103,11 +93,10 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
   }
 
   return (
-    <div data-theme="cream" className="min-h-dvh">
+    <>
       <AdminHeader
         season={season}
         onSeasonChange={setSeason}
-        onSignOut={() => void leave()}
         counts={[
           { label: 'à traiter', value: count('missing', 'late'), rule: 'border-primary' },
           { label: 'à jour pour la saison', value: count('current'), rule: 'border-foreground' },
@@ -115,7 +104,7 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
         ]}
       />
 
-      <main className="container-site py-8 lg:py-10">
+      <div data-theme="cream" className="rounded-card p-5 lg:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div role="group" aria-label="Type de documents" className="flex flex-wrap">
             {SPACES.map(({ id, label }) => (
@@ -219,7 +208,7 @@ export function AdminDashboard({ onSignedOut }: { onSignedOut: (notice: string) 
               : 'Aucun document interne pour le moment. Ajoutez le premier : statuts, PV, facture, assurance…'}
           </p>
         )}
-      </main>
-    </div>
+      </div>
+    </>
   )
 }
