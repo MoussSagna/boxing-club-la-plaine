@@ -1,10 +1,13 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import { AppLink } from '@/components/ui/link'
 import { SITE } from '@/data/site'
 import { signIn } from '@/lib/admin-api'
-import { CONTROL, Field } from '@/sections/admin/fields'
+import { cn } from '@/lib/utils'
+import { CONTROL } from '@/sections/admin/fields'
 
 type AdminLoginProps = {
   /** Motif affiché à l'arrivée, ex. session expirée. */
@@ -14,6 +17,7 @@ type AdminLoginProps = {
 
 export function AdminLogin({ notice, onSignedIn }: AdminLoginProps) {
   const [error, setError] = useState(notice)
+  const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -46,16 +50,34 @@ export function AdminLogin({ notice, onSignedIn }: AdminLoginProps) {
       <div data-theme="cream" className="flex flex-col justify-center px-(--gutter) py-12">
         <form onSubmit={submit} className="flex max-w-md flex-col gap-6">
           <h2 className="display text-heading">Connexion</h2>
-          <Field label="Mot de passe du bureau">
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              aria-describedby="connexion-erreur"
-              className={CONTROL}
-            />
-          </Field>
+          {/* Le bouton reste hors du label pour ne pas s'ajouter au nom du champ. */}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="mot-de-passe" className="text-small font-semibold">
+              Mot de passe du bureau
+            </label>
+            <div className="relative">
+              <input
+                id="mot-de-passe"
+                name="password"
+                type={visible ? 'text' : 'password'}
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                aria-describedby="connexion-erreur"
+                className={cn(CONTROL, 'pr-14 [&::-ms-reveal]:hidden')}
+              />
+              <IconButton
+                variant="ghost"
+                aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                onClick={() => setVisible(!visible)}
+                className="absolute inset-y-0 right-1 my-auto"
+              >
+                {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+              </IconButton>
+            </div>
+          </div>
           <p id="connexion-erreur" role="alert" className="text-small font-semibold text-accent-text empty:hidden">
             {error}
           </p>
