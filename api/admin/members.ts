@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg'
 import type { AdminMember, Formula, MembersUpdate } from '../../src/types/index.js'
 import { createAccessLink, requireDatabase } from '../_lib/accounts.js'
+import { getToday, readDay } from '../_lib/day.js'
 import { getPool, transaction } from '../_lib/db.js'
 import { assertSameOrigin, handle, HttpError, json } from '../_lib/http.js'
 import { REGISTRATIONS } from '../_lib/members.js'
@@ -186,16 +187,10 @@ export const PATCH = handle(async (request) => {
   return respond(token)
 })
 
-function readDay(value: unknown) {
-  const day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null
-  // Un jour impossible (31 février) devient un autre jour, ou une date invalide.
-  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value) {
-    throw new HttpError(400, 'Cette date de virement n’est pas valide.')
-  }
-  if (value > new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) {
-    throw new HttpError(400, 'La date du virement ne peut pas être dans le futur.')
-  }
-  return value
+function readPaymentDay(value: unknown) {
+  const day = readDay(value, 'Cette date de virement n’est pas valide.')
+  if (day > getToday()) throw new HttpError(400, 'La date du virement ne peut pas être dans le futur.')
+  return day
 }
 
 /** Dossier d'une saison : licence et règlement. */
@@ -218,7 +213,7 @@ export const PUT = handle(async (request) => {
   const { rowCount } = await getPool().query(
     `update registrations set licence_number = $3, licence_validated = $4, amount_cents = $5, paid_on = $6
      where member_id = $1 and season = $2`,
-    [id, season, licenceNumber.trim() || null, licenceValidated, amountCents, paidOn === null ? null : readDay(paidOn)],
+    [id, season, licenceNumber.trim() || null, licenceValidated, amountCents, paidOn === null ? null : readPaymentDay(paidOn)],
   )
   if (!rowCount) throw new HttpError(404, 'Cette inscription n’existe plus. Rechargez la page.')
   return respond()

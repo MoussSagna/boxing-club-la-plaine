@@ -1,5 +1,13 @@
 import { request, sendJson } from '@/lib/api'
-import type { ClubDocument, Formula, MembersUpdate, Registration } from '@/types'
+import type {
+  AddedCourse,
+  Cancellation,
+  ClubDocument,
+  Formula,
+  MembersUpdate,
+  PlanningChanges,
+  Registration,
+} from '@/types'
 
 export const getSession = () => request<{ connected: boolean }>('admin/session')
 export const signIn = (password: string) => request('admin/session', sendJson('POST', { password }))
@@ -35,3 +43,19 @@ export const createLink = (memberId: string) =>
   request<MembersUpdate>('admin/members', sendJson('POST', { linkFor: memberId }))
 export const deleteMember = (id: string) =>
   request<MembersUpdate>(`admin/members?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+/** Semaine affichée : chaque action renvoie les changements de cette période. */
+export type Period = { from: string; to: string }
+
+const planning = (period: Period, params: Record<string, string> = {}) =>
+  `admin/planning?${new URLSearchParams({ ...period, ...params })}`
+
+export const getPlanning = (period: Period) => request<PlanningChanges>(planning(period))
+export const cancelSession = (period: Period, cancellation: Cancellation) =>
+  request<PlanningChanges>(planning(period), sendJson('PUT', cancellation))
+export const restoreSession = (period: Period, session: string, day: string) =>
+  request<PlanningChanges>(planning(period, { session, day }), { method: 'DELETE' })
+export const addCourse = (period: Period, course: Omit<AddedCourse, 'id'>) =>
+  request<PlanningChanges>(planning(period), sendJson('POST', course))
+export const deleteCourse = (period: Period, course: string) =>
+  request<PlanningChanges>(planning(period, { course }), { method: 'DELETE' })

@@ -1,4 +1,4 @@
-import type { Message } from '@/hooks/useMembers'
+import type { Message } from '@/hooks/useAdminAction'
 import { cn } from '@/lib/utils'
 
 /** Résultat de la dernière action. La zone reste présente pour que son contenu soit annoncé. */

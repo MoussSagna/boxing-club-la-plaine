@@ -20,7 +20,8 @@ npm run lint
 - **Sur Vercel, à faire une fois :**
   1. *Storage* → *Create* → *Blob* → accès **Private**, puis relier l'espace au projet
      (préfixe `BCLP` ou `BLOB`) ;
-  2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum) ;
+  2. *Settings* → *Environment Variables* → `ADMIN_PASSWORD` (12 caractères minimum), pour
+     *Production* et pour *Preview* : sans elle, les pages admin des aperçus restent fermées ;
   3. redéployer.
 
 ### Base de données (Neon)
@@ -33,7 +34,8 @@ Sans `DATABASE_URL`, rien ne change : la liste reste dans `index.json`.
 3. `npm run dev` utilise alors cette base.
 
 Sur Vercel, `DATABASE_URL` vise la branche Neon `production` pour l'environnement *Production*, et la
-branche `dev` pour *Preview*. Migrer la base **avant** de déployer le code qui en dépend.
+branche `dev` pour *Preview*. Le nom doit être exactement `DATABASE_URL`, et un changement
+ne vaut que pour les déploiements suivants. Migrer la base **avant** de déployer le code qui en dépend.
 
 Les comptes des adhérents (`/connexion`) ont besoin de cette base.
 

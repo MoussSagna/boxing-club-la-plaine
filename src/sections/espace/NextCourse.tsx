@@ -23,8 +23,12 @@ export function NextCourse({ session, index }: { session: DatedSession; index: n
           <span className="font-semibold">
             {formatTime(start)} – {formatTime(end)}
           </span>
-          <br />
-          Avec {coachIds.map(getCoachName).join(' et ')}
+          {coachIds.length > 0 && (
+            <>
+              <br />
+              Avec {coachIds.map(getCoachName).join(' et ')}
+            </>
+          )}
         </p>
       </div>
       <img

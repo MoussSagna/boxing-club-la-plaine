@@ -1,5 +1,4 @@
-import { formatDay, getAudience, type DatedSession } from '@/lib/calendar'
-import { formatTime } from '@/lib/schedule'
+import { describeSession, type DatedSession } from '@/lib/calendar'
 
 export function CancelledCourses({ sessions }: { sessions: DatedSession[] }) {
   return (
@@ -8,8 +7,7 @@ export function CancelledCourses({ sessions }: { sessions: DatedSession[] }) {
       <ul>
         {sessions.map((session) => (
           <li key={`${session.date}-${session.id}`}>
-            {formatDay(session.date, { weekday: 'long', day: 'numeric', month: 'long' })}, {formatTime(session.start)},{' '}
-            {getAudience(session)} : {session.cancelled}
+            {describeSession(session)} : {session.cancelled}
           </li>
         ))}
       </ul>
