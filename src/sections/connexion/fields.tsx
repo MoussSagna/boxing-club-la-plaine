@@ -1,6 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { cn } from '@/lib/utils'
 
@@ -78,15 +77,5 @@ export function FormError({ children }: { children: ReactNode }) {
     <p role="alert" className="rounded-control border border-primary bg-black px-4 py-3 text-sm font-semibold empty:hidden">
       {children}
     </p>
-  )
-}
-
-/** Bouton des espaces adhérent et bureau : arrondi, sans capitales. */
-export function SpaceButton({ className, ...props }: ComponentProps<typeof Button>) {
-  return (
-    <Button
-      className={cn('rounded-control text-base tracking-normal normal-case', className)}
-      {...props}
-    />
   )
 }

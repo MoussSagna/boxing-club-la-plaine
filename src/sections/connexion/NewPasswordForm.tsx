@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
+import { SpaceButton } from '@/components/SpaceButton'
 import { choosePassword } from '@/lib/account-api'
-import { FormError, PasswordField, SpaceButton } from '@/sections/connexion/fields'
-import type { Account } from '@/types'
+import { FormError, PasswordField } from '@/sections/connexion/fields'
 
 type NewPasswordFormProps = {
   /** Jeton du lien à usage unique. */
   token: string
-  onDone: (account: Account) => void
+  onDone: () => void
 }
 
 export function NewPasswordForm({ token, onDone }: NewPasswordFormProps) {
@@ -19,7 +19,8 @@ export function NewPasswordForm({ token, onDone }: NewPasswordFormProps) {
     setPending(true)
     setError('')
     try {
-      onDone((await choosePassword(token, password)).account)
+      await choosePassword(token, password)
+      onDone()
     } catch (cause) {
       setError((cause as Error).message)
       setPending(false)

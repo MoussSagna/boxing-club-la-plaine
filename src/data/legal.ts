@@ -12,7 +12,8 @@ import type { LegalPageContent, LegalRow } from '@/types'
  * La politique de confidentialité décrit UNIQUEMENT ce que le site fait réellement
  * (état vérifié dans le code et dans le navigateur) :
  *   - aucun compte pour les visiteurs, aucune mesure d'audience, aucune publicité ;
- *   - comptes des adhérents, créés par le club : e-mail et empreinte du mot de passe (base Neon, Francfort) ;
+ *   - comptes des adhérents, créés par le club : e-mail, empreinte du mot de passe, noms,
+ *     formule, licence et état du règlement (base Neon, Francfort) ;
  *   - aucun cookie pour les visiteurs ; un cookie de connexion pour les adhérents et pour le bureau ;
  *   - un seul stockage local : la position de défilement, en mémoire de session ;
  *   - polices et images servies par le site lui-même ;
@@ -93,7 +94,7 @@ export const PRIVACY_POLICY: LegalPageContent = {
       id: 'collecte',
       title: 'Ce que ce site collecte',
       paragraphs: [
-        'La consultation du site ne collecte aucune donnée personnelle. Seuls les adhérents qui ont un accès, créé par le club, ont des données enregistrées : leur adresse e-mail et leur mot de passe, conservé sous une forme illisible.',
+        'La consultation du site ne collecte aucune donnée personnelle. Seuls les adhérents qui ont un accès, créé par le club, ont des données enregistrées : leur adresse e-mail, leur mot de passe, conservé sous une forme illisible, le nom des personnes inscrites, leur formule, leur licence et l’état de leur règlement. Aucun document médical n’y figure.',
       ],
       items: [
         'Aucun compte pour les visiteurs. Un espace de gestion est réservé au bureau du club.',

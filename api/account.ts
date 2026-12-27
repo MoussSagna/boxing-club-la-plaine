@@ -2,7 +2,10 @@ import { findAccount, signIn, signOut } from './_lib/accounts.js'
 import { assertSameOrigin, handle, json } from './_lib/http.js'
 
 /** Compte connecté, ou `null`. */
-export const GET = handle(async (request) => json({ account: await findAccount(request) }))
+export const GET = handle(async (request) => {
+  const account = await findAccount(request)
+  return json({ account: account && { email: account.email } })
+})
 
 export const POST = handle(async (request) => {
   assertSameOrigin(request)

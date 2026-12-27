@@ -52,4 +52,9 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     lazy: async () => ({ Component: (await import('@/pages/ConnexionPage')).ConnexionPage }),
   },
+  {
+    path: ROUTES.espace,
+    HydrateFallback: () => null,
+    lazy: async () => ({ Component: (await import('@/pages/EspacePage')).EspacePage }),
+  },
 ])

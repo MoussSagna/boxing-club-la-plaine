@@ -346,6 +346,43 @@ export type PublicDocument = {
 /** Compte d'un adhérent, créé par le club. */
 export type Account = { email: string }
 
+/** Appellations du club : BEA (loisir), BA (compétiteurs), et les deux groupes de jeunes. */
+export type Formula = 'bea' | 'ba' | '6-11' | '12-16'
+
+/** Inscription d'une personne pour une saison. */
+export type Registration = {
+  season: string
+  formula: Formula
+  licenceNumber: string | null
+  licenceValidated: boolean
+  /** `null` : montant pas encore indiqué par le bureau. */
+  amountCents: number | null
+  /** Jour (AAAA-MM-JJ) où le bureau a constaté le virement. */
+  paidOn: string | null
+}
+
+/** Personne suivie par un compte : l'adhérent, ou l'enfant d'un parent. */
+export type Member = {
+  id: string
+  firstName: string
+  lastName: string
+  registrations: Registration[]
+}
+
+export type Cancellation = {
+  /** Identifiant de la séance (`src/data/schedule.ts`). */
+  sessionId: string
+  /** AAAA-MM-JJ */
+  day: string
+  reason: string
+}
+
+export type MemberSpace = {
+  account: Account
+  members: Member[]
+  cancellations: Cancellation[]
+}
+
 /** Fragment de texte ; `strong` le met en évidence typographiquement. */
 export type TextPart = { text: string; strong?: boolean }
 

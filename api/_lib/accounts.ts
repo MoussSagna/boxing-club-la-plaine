@@ -104,15 +104,23 @@ export async function signIn(email: unknown, password: unknown): Promise<{ accou
   return { account: { email: found.email }, cookie: await openSession(getPool(), found.id) }
 }
 
-export async function findAccount(request: Request): Promise<Account | null> {
+type StoredAccount = Account & { id: string }
+
+export async function findAccount(request: Request): Promise<StoredAccount | null> {
   const token = readToken(request)
   if (!token || !hasDatabase()) return null
-  const { rows } = await getPool().query<Account>(
-    `select accounts.email from sessions join accounts on accounts.id = sessions.account_id
+  const { rows } = await getPool().query<StoredAccount>(
+    `select accounts.id, accounts.email from sessions join accounts on accounts.id = sessions.account_id
      where sessions.token_hash = $1 and sessions.expires_at > now()`,
     [digest(token)],
   )
   return rows[0] ?? null
+}
+
+export async function requireAccount(request: Request): Promise<StoredAccount> {
+  const account = await findAccount(request)
+  if (!account) throw new HttpError(401, 'Votre session a expiré. Reconnectez-vous.')
+  return account
 }
 
 /** Ferme la connexion dans la base, et renvoie le cookie vide. */

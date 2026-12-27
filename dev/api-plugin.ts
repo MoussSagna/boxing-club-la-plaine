@@ -9,6 +9,7 @@ const ROUTES = [
   '/api/document',
   '/api/account',
   '/api/password',
+  '/api/space',
   '/api/admin/session',
   '/api/admin/documents',
   '/api/admin/file',
