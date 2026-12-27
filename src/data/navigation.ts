@@ -13,6 +13,8 @@ export const ROUTES = {
   confidentialite: '/politique-de-confidentialite',
   /** Page interne (développement), absente de la navigation et du sitemap. */
   designSystem: '/design-system',
+  /** Connexion des adhérents, non indexée. */
+  connexion: '/connexion',
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
 } as const

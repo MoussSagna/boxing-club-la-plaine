@@ -58,9 +58,15 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Stockage :** Vercel Blob privé, désigné par `BCLP_STORE_ID` (préfixe choisi dans Vercel) ou `BLOB_STORE_ID`. `index.json` contient les documents modifiés ou ajoutés ; ceux qui n'y figurent pas viennent de `src/data/documents.ts`. En local : `.data/`.
 - **Écritures simultanées :** `index.json` n'est écrit que s'il n'a pas changé depuis sa lecture (ETag), sinon la modification est rejouée.
 - **Base Postgres (Neon) :** si `DATABASE_URL` est définie, la table `documents` remplace `index.json`. L'ancienne liste est reprise au premier enregistrement. Production et essais ont chacun leur branche Neon.
-- **Fichiers des aperçus Vercel :** l'espace Blob est commun. Un aperçu qui a sa base écrit dans `dev/` et ne supprime jamais un fichier de production.
+- **Fichiers des aperçus Vercel :** l'espace Blob est commun. Un aperçu écrit dans `dev/` et ne modifie jamais un fichier de production ; sans `DATABASE_URL`, il refuse les enregistrements.
 - **Connexion :** mot de passe partagé `ADMIN_PASSWORD`, cookie signé `HttpOnly`, `SameSite=Strict`, sept jours.
 - **Cache :** une minute pour la liste et les PDF publics ; aucun pour l'espace admin.
 - **Limites :** PDF de 4 Mo au plus (une requête Vercel est limitée à 4,5 Mo). Le dépôt GitHub est public : aucun document interne n'y entre.
 - Les fichiers partagés avec `api/` utilisent des imports relatifs en `.js`, sans l'alias `@/`.
 - `vercel.json` renvoie toutes les autres adresses vers `index.html` : une page ouverte directement fonctionne.
+
+## Comptes des adhérents (/connexion)
+- **Création :** par le club. La personne choisit son mot de passe avec un lien à usage unique, `/connexion#acces=<jeton>`. La table `access_links` ne garde que l'empreinte SHA-256 du jeton et une date d'expiration.
+- **Connexion :** `api/account.ts` et `api/password.ts`, logique dans `api/_lib/accounts.ts`. Mot de passe haché avec scrypt ; connexions dans la table `sessions`, cookie `bcp-compte` `HttpOnly`, `SameSite=Strict`, trente jours.
+- **Essais :** dix par adresse e-mail et par quart d'heure, que le compte existe ou non.
+- **Limite Vercel :** l'offre Hobby accepte 12 fonctions par déploiement (7 utilisées). Regrouper les nouvelles routes.

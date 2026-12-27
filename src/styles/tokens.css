@@ -63,6 +63,9 @@
   --radius-md: 0;
   --radius-lg: 2px;
   --radius-xl: 2px;
+  /* Espaces adhérent et bureau (maquette validée par le client) : boutons et champs, puis cartes. */
+  --radius-control: 8px;
+  --radius-card: 12px;
 
   /* --- Breakpoints : défauts Tailwind + très grand écran --- */
   --breakpoint-3xl: 120rem;

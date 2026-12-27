@@ -46,4 +46,10 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     lazy: async () => ({ Component: (await import('@/pages/AdminPage')).AdminPage }),
   },
+  {
+    // Même principe pour les adhérents.
+    path: ROUTES.connexion,
+    HydrateFallback: () => null,
+    lazy: async () => ({ Component: (await import('@/pages/ConnexionPage')).ConnexionPage }),
+  },
 ])
