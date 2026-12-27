@@ -293,6 +293,8 @@ Copies des fichiers du dossier local `download/`, renommées.
 | Engagement amateur | — | **non publié** : « Document à fournir » |
 | Demande de cours d'essai | section cours d'essai | |
 
+Depuis le Sprint 11, ces documents se gèrent dans `/admin`. La liste de départ est dans `src/data/documents.ts` (et non plus dans `registration.ts`) ; elle comprend aussi le RIB et la demande de cours d'essai.
+
 ### Points à valider par le club
 - **Engagement amateur** : le fichier fourni cite comme coachs Christophe Tiozzo et Christopher Coué. Il n'est pas publié ; une version à jour est attendue.
 - **Certificat ophtalmologique** : présent dans le dossier BA mais absent de la liste de quatre documents du brief. Publié, car c'est un document fédéral du dossier compétiteur.
@@ -322,10 +324,10 @@ Informations officielles fournies par le club : dénomination BOXING CLUB DE LA 
 ### Ce que le site fait réellement (vérifié dans le code et le navigateur, toutes pages)
 | Point | État |
 |---|---|
-| Cookies | aucun |
+| Cookies | aucun pour les visiteurs ; cookie de connexion du bureau sur `/admin` |
 | Stockage local | aucun en `localStorage` ; position de défilement en mémoire de session |
 | Requêtes vers des tiers | aucune (polices et images servies par le site) |
-| Formulaire, compte, mesure d'audience, publicité | aucun |
+| Formulaire, compte, mesure d'audience, publicité | aucun pour les visiteurs ; connexion du bureau sur `/admin` |
 | Carte ou contenu embarqué | aucun |
 | Liens sortants | espace licence FFB, Google Maps, RIB sur le site actuel du club |
 

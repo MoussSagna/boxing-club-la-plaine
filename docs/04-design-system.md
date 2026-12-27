@@ -437,3 +437,12 @@ Source unique : `src/data/contact.ts`.
 
 - Photographies sans filtre (couleur) : le ring bleu, les cordes et le sol rouge font partie du lieu. Pas de grain supplémentaire.
 - Ouverture : titre borné par la largeur et la hauteur ; la date est visible sans défiler de 375×667 à 1920×1080.
+
+---
+
+# Espace admin (Sprint 11)
+Outil de travail : mêmes couleurs, Anton et Inter, filets noirs, sans radius ni ombre. Aucune animation.
+
+- En-tête noir : titre, choix de la saison, trois compteurs (à traiter, à jour, sans saison).
+- Liste sur fond crème : ce qui demande une action passe en premier. Statuts écrits en toutes lettres, jamais portés par la seule couleur.
+- Formulaires sur fond blanc, ouverts sous le document concerné, sans fenêtre modale.

@@ -1,0 +1,119 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { BlobPreconditionFailedError, del, get, put } from '@vercel/blob'
+import type { ClubDocument } from '../../src/types/index.js'
+import { HttpError } from './http.js'
+
+/*
+ * Stockage des documents : un espace Vercel Blob PRIVÉ.
+ *   index.json              → la liste des documents modifiés ou ajoutés ;
+ *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt.
+ * Rien n'est lisible sans passer par les fonctions de `api/`.
+ *
+ * En développement (`npm run dev`), les mêmes données vont dans le dossier local `.data/`.
+ */
+
+const INDEX = 'index.json'
+const LOCAL = join(process.cwd(), '.data')
+const ATTEMPTS = 4
+
+const isLocal = () => process.env.BCP_LOCAL_STORAGE === '1' && !process.env.VERCEL
+
+function assertConfigured() {
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
+    throw new HttpError(
+      503,
+      'Le stockage n’est pas configuré : créez un espace Blob privé dans Vercel et reliez-le au projet.',
+    )
+  }
+}
+
+type Index = { documents: ClubDocument[]; etag?: string }
+
+async function readLocal(pathname: string) {
+  try {
+    return await readFile(join(LOCAL, pathname))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+}
+
+async function writeLocal(pathname: string, content: string | Uint8Array) {
+  const path = join(LOCAL, pathname)
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, content)
+}
+
+/** `fresh` : lit la dernière version enregistrée, sans passer par le cache. */
+export async function readIndex({ fresh }: { fresh: boolean }): Promise<Index> {
+  if (isLocal()) {
+    const content = await readLocal(INDEX)
+    return { documents: content ? JSON.parse(content.toString()) : [] }
+  }
+  assertConfigured()
+  const result = await get(INDEX, { access: 'private', useCache: !fresh })
+  if (result?.statusCode !== 200) return { documents: [] }
+  const documents = (await new Response(result.stream).json()) as ClubDocument[]
+  return { documents, etag: result.blob.etag }
+}
+
+/**
+ * Modifie la liste. Si une autre personne a enregistré entre-temps, l'écriture est refusée par
+ * le stockage : on relit la liste et on rejoue la modification, pour ne rien écraser.
+ */
+export async function updateIndex(change: (documents: ClubDocument[]) => ClubDocument[]) {
+  for (let attempt = 1; ; attempt++) {
+    const { documents, etag } = await readIndex({ fresh: true })
+    const next = change(documents)
+    const content = JSON.stringify(next)
+    if (isLocal()) {
+      await writeLocal(INDEX, content)
+      return next
+    }
+    try {
+      await put(INDEX, content, {
+        access: 'private',
+        contentType: 'application/json',
+        cacheControlMaxAge: 60,
+        ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
+      })
+      return next
+    } catch (error) {
+      const retry = !etag || error instanceof BlobPreconditionFailedError
+      if (!retry || attempt === ATTEMPTS) throw error
+    }
+  }
+}
+
+export async function saveFile(id: string, content: Uint8Array<ArrayBuffer>): Promise<string> {
+  const pathname = `documents/${id}/${randomUUID()}.pdf`
+  if (isLocal()) {
+    await writeLocal(pathname, content)
+  } else {
+    assertConfigured()
+    await put(pathname, new Blob([content]), { access: 'private', contentType: 'application/pdf' })
+  }
+  return pathname
+}
+
+export async function openFile(pathname: string): Promise<BodyInit | null> {
+  if (isLocal()) {
+    const content = await readLocal(pathname)
+    return content && new Uint8Array(content)
+  }
+  assertConfigured()
+  const result = await get(pathname, { access: 'private' })
+  return result?.statusCode === 200 ? result.stream : null
+}
+
+/** Le document pointe déjà ailleurs : un échec ici laisse un fichier orphelin, sans autre effet. */
+export async function deleteFile(pathname: string) {
+  try {
+    if (isLocal()) await rm(join(LOCAL, pathname), { force: true })
+    else await del(pathname)
+  } catch (error) {
+    console.error('Fichier non supprimé :', pathname, error)
+  }
+}

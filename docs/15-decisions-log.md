@@ -758,3 +758,31 @@ Chaque décision doit contenir :
 ### Intitulés ajoutés, à valider
 « Trois dates, une salle. » (histoire), « Les rings. Les sacs. Le sol rouge. » (la salle), « Nous trouver » (lien secondaire de la clôture), « Les membres / Ils racontent le club. » (témoignages, non affichés).
 **Statut :** à valider.
+
+
+---
+
+## 2026-12-27 — Sprint 11 : espace admin
+
+### Vercel Blob privé plutôt que Supabase
+**Décision :** les fichiers sont stockés dans un espace Vercel Blob privé, sans base de données.
+**Raison :** les documents changent une fois par an ; le client a jugé Supabase trop lourd, et son offre gratuite se met en pause après une semaine sans activité. Le site est déjà chez Vercel.
+**Impact :** 1 Go inclus dans l'offre gratuite. Au-delà des quotas, l'accès au stockage est suspendu 30 jours : la page Inscription revient alors aux PDF livrés avec le site.
+**Statut :** appliqué, mise en service à faire.
+
+### Mot de passe partagé
+**Décision :** un seul mot de passe pour le bureau, au lieu du lien par e-mail montré sur la maquette.
+**Raison :** l'envoi d'e-mails demanderait un service et un domaine configuré en plus.
+**Impact :** pas de suivi de qui a fait quoi. Changer le mot de passe déconnecte tout le monde.
+**Statut :** à valider.
+
+### Une seule version conservée
+**Décision :** remplacer un fichier supprime la version précédente.
+**Raison :** ne pas garder de documents inutiles.
+**Impact :** le bureau garde ses originaux ; les PDF livrés avec le site restent dans le dépôt.
+**Statut :** à valider.
+
+### Pas de dossiers d'adhérents
+**Décision :** l'espace ne prévoit ni certificats médicaux remplis, ni dossiers d'inscription.
+**Raison :** ce sont des données de santé, avec des obligations propres.
+**Statut :** à valider.

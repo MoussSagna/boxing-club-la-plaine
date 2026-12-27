@@ -1,16 +1,15 @@
 import { CONTACT } from '@/data/contact'
 import { ROUTES } from '@/data/navigation'
-import type { RegistrationDocument, RegistrationPractice, TextPart } from '@/types'
+import type { RegistrationPractice, TextPart } from '@/types'
 
 /*
  * Page /inscription — informations OFFICIELLES communiquées par le club.
  * Les phrases de procédure sont reprises sans en changer le sens.
  * Rien n'est ajouté : pas de mensualités, de réductions, de frais annexes, de définition
  * de BEA / BA, ni de coordonnées bancaires (le RIB est le document officiel du club).
+ * Les documents (dont le RIB et la demande d'essai) sont dans `documents.ts`.
  * Titres et accroches : formulations éditoriales, pas des slogans officiels.
  */
-
-const DOCUMENTS = '/assets/documents'
 
 export const REGISTRATION = {
   /** Adresse du club pour le dossier et pour le cours d'essai (source : `contact.ts`). */
@@ -19,65 +18,12 @@ export const REGISTRATION = {
   links: {
     /** Espace licencié de la Fédération Française de Boxe (lien officiel). */
     ffb: 'https://monespace.ffboxe.com/auth/login',
-    /** RIB officiel du club (PDF hébergé sur le site actuel du club). */
-    rib: 'https://www.boxingclubdelaplaine.com/_files/ugd/87ea0d_756db576521546bfa2bec29253fa37a0.pdf',
-    trialForm: `${DOCUMENTS}/demande-cours-essai.pdf`,
   },
 
   practices: [
     { id: 'bea', label: 'Loisir — BEA', price: 360 },
     { id: 'ba', label: 'BA — Compétiteurs', price: 360 },
   ] satisfies RegistrationPractice[],
-
-  // Fichiers officiels fournis par le club (dossier `download/`, copiés sous des noms simples).
-  // Pour brancher un nouveau document : déposer le PDF dans public/assets/documents/ et
-  // renseigner `href`.
-  documents: [
-    {
-      id: 'reglement-interieur',
-      title: 'Règlement intérieur',
-      practiceIds: ['bea', 'ba'],
-      href: `${DOCUMENTS}/reglement-interieur.pdf`,
-    },
-    {
-      id: 'charte-ethique',
-      title: 'Charte éthique',
-      practiceIds: ['bea', 'ba'],
-      href: `${DOCUMENTS}/charte-ethique-et-deontologique.pdf`,
-    },
-    {
-      id: 'demande-de-licence',
-      title: 'Demande de licence',
-      practiceIds: ['bea', 'ba'],
-      href: `${DOCUMENTS}/demande-de-licence-bea-ba.pdf`,
-    },
-    {
-      id: 'certificat-medical-bea',
-      title: 'Certificat médical',
-      practiceIds: ['bea'],
-      href: `${DOCUMENTS}/certificat-medical-bea-2026-2027.pdf`,
-    },
-    {
-      id: 'certificat-medical-ba',
-      title: 'Certificat médical',
-      practiceIds: ['ba'],
-      href: `${DOCUMENTS}/certificat-medical-ba-2026-2027.pdf`,
-    },
-    {
-      id: 'certificat-ophtalmologique-ba',
-      title: 'Certificat ophtalmologique',
-      practiceIds: ['ba'],
-      href: `${DOCUMENTS}/certificat-ophtalmologique-ba-2026-2027.pdf`,
-    },
-    {
-      // Le fichier fourni (« Engagement amateur ») cite des encadrants qui ne sont plus à jour :
-      // il n'est pas publié. À remplacer par la version actualisée du club.
-      id: 'engagement-amateur',
-      title: 'Engagement amateur',
-      practiceIds: ['ba'],
-      href: null,
-    },
-  ] satisfies RegistrationDocument[],
 
   hero: {
     eyebrow: 'Inscriptions',

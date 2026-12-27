@@ -39,4 +39,11 @@ export const router = createBrowserRouter([
       { path: '*', Component: NotFoundPage },
     ],
   },
+  {
+    // Espace du bureau : hors du gabarit du site (ni navigation, ni rideau de transition),
+    // chargé à la demande pour ne rien ajouter au site public.
+    path: ROUTES.admin,
+    HydrateFallback: () => null,
+    lazy: async () => ({ Component: (await import('@/pages/AdminPage')).AdminPage }),
+  },
 ])

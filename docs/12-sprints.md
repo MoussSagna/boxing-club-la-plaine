@@ -261,6 +261,21 @@ Status: COMPLETED (2026-10-05) — en local, en attente de validation
 
 ---
 
+## Sprint 11 — Espace admin des documents
+Status: EN COURS (2026-12-27) — codé et vérifié en local ; reste la mise en service sur Vercel
+
+- [x] page `/admin` : connexion du bureau, suivi des documents par saison
+- [x] documents du site : remplacer, ajouter, masquer, publier
+- [x] documents internes : ajouter, consulter, remplacer, supprimer
+- [x] page `/inscription` alimentée par l'espace admin, PDF livrés avec le site en secours
+- [x] politique de confidentialité mise à jour (cookie de connexion du bureau)
+- [x] lint OK, build OK, console propre, 375 à 1920 sans débordement
+- [ ] espace Blob privé et `ADMIN_PASSWORD` créés dans Vercel
+- [ ] essai complet sur l'adresse Vercel
+- [ ] dépôt du RIB, du règlement intérieur à jour et de l'engagement amateur
+
+---
+
 ## Sprints suivants (plan initial, à renuméroter)
 
 ## Sprint 8 — Actualités
