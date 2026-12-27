@@ -186,6 +186,44 @@ export const PATCH = handle(async (request) => {
   return respond(token)
 })
 
+function readDay(value: unknown) {
+  const day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null
+  // Un jour impossible (31 février) devient un autre jour, ou une date invalide.
+  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value) {
+    throw new HttpError(400, 'Cette date de virement n’est pas valide.')
+  }
+  if (value > new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) {
+    throw new HttpError(400, 'La date du virement ne peut pas être dans le futur.')
+  }
+  return value
+}
+
+/** Dossier d'une saison : licence et règlement. */
+export const PUT = handle(async (request) => {
+  await authorize(request)
+  const body = await readBody(request)
+  const id = readId(body?.id)
+  const season = readSeason(body?.season)
+  const { licenceNumber, licenceValidated, amountCents, paidOn } = body ?? {}
+  if (typeof licenceNumber !== 'string' || licenceNumber.trim().length > 40) {
+    throw new HttpError(400, 'Ce numéro de licence est trop long.')
+  }
+  if (typeof licenceValidated !== 'boolean') throw new HttpError(400, 'Requête invalide.')
+  if (
+    amountCents !== null &&
+    (typeof amountCents !== 'number' || !Number.isInteger(amountCents) || amountCents < 0 || amountCents > 1_000_000)
+  ) {
+    throw new HttpError(400, 'Indiquez un montant entre 0 et 10 000 €.')
+  }
+  const { rowCount } = await getPool().query(
+    `update registrations set licence_number = $3, licence_validated = $4, amount_cents = $5, paid_on = $6
+     where member_id = $1 and season = $2`,
+    [id, season, licenceNumber.trim() || null, licenceValidated, amountCents, paidOn === null ? null : readDay(paidOn)],
+  )
+  if (!rowCount) throw new HttpError(404, 'Cette inscription n’existe plus. Rechargez la page.')
+  return respond()
+})
+
 /** Supprime la personne et ses inscriptions, puis son compte s'il ne suit plus personne. */
 export const DELETE = handle(async (request) => {
   await authorize(request)

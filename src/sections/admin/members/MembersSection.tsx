@@ -1,63 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { SpaceButton } from '@/components/SpaceButton'
+import { useMembers } from '@/hooks/useMembers'
 import {
   addMember,
   createLink,
   deleteMember,
-  getMembers,
   updateMember,
   type MemberInput,
 } from '@/lib/admin-api'
-import { ApiError } from '@/lib/api'
 import { getCurrentSeason, getSeasons, normalize } from '@/lib/documents'
 import { getMemberStatus, getRegistration, MEMBER_STATUS, type MemberStatus } from '@/lib/members'
 import { cn } from '@/lib/utils'
+import { ActionMessage } from '@/sections/admin/ActionMessage'
 import { AccessLink } from '@/sections/admin/members/AccessLink'
 import { MemberForm } from '@/sections/admin/members/MemberForm'
 import { MembersTable } from '@/sections/admin/members/MembersTable'
 import { CONTROL } from '@/sections/connexion/fields'
-import type { AdminMember, MembersUpdate } from '@/types'
+import type { MembersUpdate } from '@/types'
 
-type Message = { kind: 'success' | 'error'; text: string }
 /** Fiche ouverte : un ajout, ou un adhérent (par identifiant). */
 type OpenForm = { id: string | null } | null
 type Link = { token: string; email: string }
 
 export function MembersSection({ onExpired }: { onExpired: (notice: string) => void }) {
-  const [members, setMembers] = useState<AdminMember[] | null>(null)
+  const { members, pending, message, setMessage, load, execute } = useMembers(onExpired)
   const [season, setSeason] = useState(getCurrentSeason)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<MemberStatus | 'all'>('all')
   const [openForm, setOpenForm] = useState<OpenForm>(null)
   const [link, setLink] = useState<Link | null>(null)
-  const [pending, setPending] = useState(false)
-  const [message, setMessage] = useState<Message | null>(null)
 
-  /** Exécute une action, met la liste à jour et annonce le résultat. */
-  async function run(action: () => Promise<MembersUpdate>, success?: string, email?: string) {
-    setPending(true)
-    setMessage(null)
-    try {
-      const update = await action()
-      setMembers(update.members)
-      setLink(update.token && email ? { token: update.token, email } : null)
-      if (success) {
-        setOpenForm(null)
-        setMessage({ kind: 'success', text: success })
-      }
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) return onExpired(error.message)
-      setMessage({ kind: 'error', text: (error as Error).message })
-    } finally {
-      setPending(false)
-    }
+  async function run(action: () => Promise<MembersUpdate>, success: string, email?: string) {
+    const update = await execute(action, success)
+    if (!update) return
+    setOpenForm(null)
+    setLink(update.token && email ? { token: update.token, email } : null)
   }
-
-  // Chargement initial uniquement.
-  useEffect(() => {
-    void run(getMembers)
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [])
 
   const search = normalize(query.trim())
   const visible = (members ?? []).filter(
@@ -92,13 +70,7 @@ export function MembersSection({ onExpired }: { onExpired: (notice: string) => v
         </SpaceButton>
       </div>
 
-      <div aria-live="polite" className="mb-3 min-h-6">
-        {message && (
-          <p className={cn('font-semibold', message.kind === 'error' && 'rounded-control border border-primary px-4 py-3')}>
-            {message.text}
-          </p>
-        )}
-      </div>
+      <ActionMessage message={message} />
 
       {link && <AccessLink key={link.token} {...link} />}
 
@@ -158,7 +130,7 @@ export function MembersSection({ onExpired }: { onExpired: (notice: string) => v
           pending ? (
             <p className="mt-5">Chargement des adhérents…</p>
           ) : (
-            <SpaceButton variant="secondary" className="mt-5" onClick={() => void run(getMembers)}>
+            <SpaceButton variant="secondary" className="mt-5" onClick={() => void load()}>
               Réessayer
             </SpaceButton>
           )

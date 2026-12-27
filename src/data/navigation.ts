@@ -20,6 +20,7 @@ export const ROUTES = {
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
   adminAdherents: '/admin/adherents',
+  adminInscriptions: '/admin/inscriptions',
   adminDocuments: '/admin/documents',
 } as const
 
