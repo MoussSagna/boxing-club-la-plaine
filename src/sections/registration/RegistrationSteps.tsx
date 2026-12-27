@@ -4,20 +4,24 @@ import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { Accent, SectionTitle } from '@/components/SectionTitle'
 import { Button } from '@/components/ui/button'
 import { AppLink } from '@/components/ui/link'
+import { RIB_ID } from '@/data/documents'
 import { REGISTRATION } from '@/data/registration'
 import { useRowReveal } from '@/hooks/useRowReveal'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import { RegistrationStep } from '@/sections/registration/RegistrationStep'
 import { BigEmail, RichText, WRAPPING_BUTTON } from '@/sections/registration/shared'
+import type { PublicDocument } from '@/types'
 
 const TITLE_ID = 'inscription-titre'
 const STEP_IDS = ['etape-licence', 'etape-dossier', 'etape-reglement', 'etape-envoi']
 const number = (index: number) => String(index + 1).padStart(2, '0')
 
+type PracticeDocumentsProps = { documents: PublicDocument[]; practiceId: string; label: string }
+
 /** Les documents d'une pratique : un lien de téléchargement par fichier fourni. */
-function PracticeDocuments({ practiceId, label }: { practiceId: string; label: string }) {
-  const { documents, steps } = REGISTRATION
-  const list = documents.filter((document) => document.practiceIds.includes(practiceId))
+function PracticeDocuments({ documents, practiceId, label }: PracticeDocumentsProps) {
+  const { steps } = REGISTRATION
+  const list = documents.filter(({ category }) => category === 'bea-ba' || category === practiceId)
 
   return (
     <div className="flex flex-col gap-3">
@@ -50,10 +54,11 @@ function PracticeDocuments({ practiceId, label }: { practiceId: string; label: s
 }
 
 /** « Je veux m'inscrire » : le parcours en quatre étapes, d'abord en un coup d'œil, puis en détail. */
-export function RegistrationSteps() {
+export function RegistrationSteps({ documents: files }: { documents: PublicDocument[] }) {
   const headingRef = useRowReveal<HTMLDivElement>()
   const { steps, practices, email, links } = REGISTRATION
   const { licence, documents, payment, sending } = steps
+  const ribHref = files.find(({ id }) => id === RIB_ID)?.href
 
   return (
     <Section
@@ -116,7 +121,12 @@ export function RegistrationSteps() {
           </p>
           <div data-row-fade className="grid gap-10 md:grid-cols-2 md:gap-8">
             {practices.map((practice) => (
-              <PracticeDocuments key={practice.id} practiceId={practice.id} label={practice.label} />
+              <PracticeDocuments
+                key={practice.id}
+                documents={files}
+                practiceId={practice.id}
+                label={practice.label}
+              />
             ))}
           </div>
         </RegistrationStep>
@@ -135,13 +145,15 @@ export function RegistrationSteps() {
               </div>
             ))}
           </dl>
-          <div data-row-fade className="flex">
-            <Button asChild size="lg" variant="secondary" className={WRAPPING_BUTTON}>
-              <AppLink href={links.rib} arrow>
-                {payment.cta}
-              </AppLink>
-            </Button>
-          </div>
+          {ribHref && (
+            <div data-row-fade className="flex">
+              <Button asChild size="lg" variant="secondary" className={WRAPPING_BUTTON}>
+                <AppLink href={ribHref} arrow>
+                  {payment.cta}
+                </AppLink>
+              </Button>
+            </div>
+          )}
         </RegistrationStep>
 
         <RegistrationStep id={STEP_IDS[3]!} number={number(3)} title={sending.title}>

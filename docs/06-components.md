@@ -205,3 +205,8 @@ Dossier `src/sections/club/` : `ClubHero`, `ClubStory`, `ClubSpace`, `ClubSpaceF
 Réutilisés : `Section`, `SectionEyebrow`, `SectionTitle`, `Accent`, `Button`, `AppLink`, `ImageReveal`, `ParallaxImage`, `MaskedLine`, `HistoryPhilosophy`, `useRowReveal`. Aucune dépendance ajoutée.
 
 `formatEventDate` (ex-`formatWhen` de `TimelineItem`) passe dans `src/lib/history.ts`, partagé par l'accueil et la page.
+
+## Sprint 11 — Espace admin
+Dossier `src/sections/admin/` : `AdminLogin`, `AdminDashboard`, `AdminHeader`, `DocumentRow`, `ReplaceForm`, `NewDocumentForm`, `fields.tsx` (`Field`, `FileInput`, `SeasonOptions`).
+
+Réutilisés : `Button`, `AppLink`, `Logo`. Hook : `useSiteDocuments` (page Inscription). Logique : `src/lib/documents.ts` (saisons, statuts), `src/lib/admin-api.ts`. Page hors `RootLayout`, chargée à la demande. Une dépendance ajoutée, côté serveur uniquement : `@vercel/blob`.

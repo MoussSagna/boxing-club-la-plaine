@@ -23,6 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Fichiers déposés dans l'espace admin en développement local
+/.data/
+
+# Liaison locale avec Vercel
+.vercel
+
 # Sources et documents de travail : conservés en local, hors dépôt public
 /sources/
 /maquette.png

@@ -11,8 +11,8 @@ import type { LegalPageContent, LegalRow } from '@/types'
  *
  * La politique de confidentialité décrit UNIQUEMENT ce que le site fait réellement
  * (état vérifié dans le code et dans le navigateur) :
- *   - aucun formulaire, aucun compte, aucune mesure d'audience, aucune publicité ;
- *   - aucun cookie ;
+ *   - aucun formulaire ni compte pour les visiteurs, aucune mesure d'audience, aucune publicité ;
+ *   - aucun cookie pour les visiteurs ; un cookie de connexion pour le bureau, sur /admin ;
  *   - un seul stockage local : la position de défilement, en mémoire de session ;
  *   - polices et images servies par le site lui-même ;
  *   - liens sortants : espace licence FFB, service de cartographie, RIB du club.
@@ -96,7 +96,7 @@ export const PRIVACY_POLICY: LegalPageContent = {
       ],
       items: [
         'Aucun formulaire en ligne.',
-        'Aucun compte utilisateur.',
+        'Aucun compte pour les visiteurs. Un espace de gestion des documents est réservé au bureau du club.',
         'Aucun outil de mesure d’audience ni de suivi.',
         'Aucune publicité.',
       ],
@@ -114,7 +114,8 @@ export const PRIVACY_POLICY: LegalPageContent = {
       id: 'cookies',
       title: 'Cookies',
       paragraphs: [
-        'Ce site ne dépose aucun cookie. Aucun consentement n’est donc demandé.',
+        'La visite de ce site ne dépose aucun cookie. Aucun consentement n’est donc demandé.',
+        'Seul l’espace réservé au bureau du club utilise un cookie de connexion. Il est strictement nécessaire à cet accès, ne sert à aucun suivi et expire au bout de sept jours.',
         'Pour retrouver votre position dans une page lorsque vous revenez en arrière, le site mémorise la position de défilement dans votre navigateur. Cette information ne contient aucune donnée personnelle, n’est transmise à personne et disparaît à la fermeture de l’onglet.',
       ],
     },

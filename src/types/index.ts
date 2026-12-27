@@ -302,12 +302,44 @@ export type RegistrationPractice = {
   price: number
 }
 
-export type RegistrationDocument = {
+/** Où le document est visible : sur le site public, ou seulement dans l'espace admin. */
+export type DocumentSpace = 'site' | 'club'
+
+/** Emplacement sur la page Inscription : une pratique (ou les deux), l'essai ou le règlement. */
+export type SiteCategory = 'bea-ba' | 'bea' | 'ba' | 'essai' | 'reglement'
+/** Classement des documents internes au bureau. */
+export type ClubCategory = 'vie-associative' | 'factures' | 'assurance' | 'autre'
+
+/** Fichier déposé depuis l'espace admin. */
+export type StoredFile = {
+  /** Chemin dans le stockage privé : jamais envoyé au navigateur d'un visiteur. */
+  pathname: string
+  name: string
+  size: number
+  uploadedAt: string
+}
+
+export type ClubDocument = {
   id: string
   title: string
-  /** Pratiques concernées (identifiants de `RegistrationPractice`). */
-  practiceIds: string[]
-  /** Fichier officiel. `null` : document pas encore fourni — jamais de lien fabriqué. */
+  space: DocumentSpace
+  category: SiteCategory | ClubCategory
+  /** Saison de validité, ex. `2026-2027`. `null` : valable jusqu'au remplacement. */
+  season: string | null
+  /** Fichier livré avec le site, utilisé tant qu'aucun fichier n'est déposé. */
+  href: string | null
+  /** `true` : `href` pointe vers l'ancien site du club, à remplacer avant sa fermeture. */
+  legacy?: boolean
+  file: StoredFile | null
+  hidden: boolean
+}
+
+/** Ce que le site public connaît d'un document. */
+export type PublicDocument = {
+  id: string
+  title: string
+  category: SiteCategory
+  /** `null` : document pas encore fourni — jamais de lien fabriqué. */
   href: string | null
 }
 

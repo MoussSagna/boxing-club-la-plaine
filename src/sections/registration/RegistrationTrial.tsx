@@ -3,10 +3,12 @@ import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { SectionTitle } from '@/components/SectionTitle'
 import { Button } from '@/components/ui/button'
 import { AppLink } from '@/components/ui/link'
+import { TRIAL_FORM_ID } from '@/data/documents'
 import { REGISTRATION } from '@/data/registration'
 import { useRowReveal } from '@/hooks/useRowReveal'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import { BigEmail, WRAPPING_BUTTON } from '@/sections/registration/shared'
+import type { PublicDocument } from '@/types'
 
 const TITLE_ID = 'essai-titre'
 
@@ -14,9 +16,10 @@ const TITLE_ID = 'essai-titre'
  * Cours d'essai, séparé de l'inscription : formulaire à télécharger, e-mail au club, puis une
  * date et un horaire définis avec le club. Pas de réservation en ligne, pas de créneau à choisir.
  */
-export function RegistrationTrial() {
+export function RegistrationTrial({ documents }: { documents: PublicDocument[] }) {
   const ref = useRowReveal<HTMLDivElement>()
-  const { trial, email, links } = REGISTRATION
+  const { trial, email } = REGISTRATION
+  const formHref = documents.find(({ id }) => id === TRIAL_FORM_ID)?.href
 
   return (
     <Section id="essai" theme="cream" spacing="large" aria-labelledby={TITLE_ID} className="scroll-mt-(--header-height)">
@@ -49,11 +52,13 @@ export function RegistrationTrial() {
             <BigEmail email={email} />
           </p>
           <div data-row-fade className="flex flex-col items-start gap-4">
-            <Button asChild size="lg" className={WRAPPING_BUTTON}>
-              <AppLink href={links.trialForm} arrow>
-                {trial.downloadLabel}
-              </AppLink>
-            </Button>
+            {formHref && (
+              <Button asChild size="lg" className={WRAPPING_BUTTON}>
+                <AppLink href={formHref} arrow>
+                  {trial.downloadLabel}
+                </AppLink>
+              </Button>
+            )}
             <Button asChild variant="text">
               <AppLink href={`mailto:${email}`} arrow>
                 {trial.emailLabel}
