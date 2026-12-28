@@ -4,37 +4,12 @@ import { RouterProvider } from 'react-router/dom'
 import { beforeEach, expect, vi } from 'vitest'
 import './browser'
 
+export { setMedia } from './media'
+
 /* Le site entier dans jsdom : le vrai routeur, le vrai `<head>` d'index.html. */
 
-const queries = new Map<string, { matches: boolean; listeners: Set<() => void> }>()
-
-function getQuery(query: string) {
-  const entry = queries.get(query) ?? { matches: false, listeners: new Set() }
-  queries.set(query, entry)
-  return entry
-}
-
-/** Change la réponse à une media query, comme un réglage du système ou une fenêtre agrandie. */
-export function setMedia(query: string, matches: boolean) {
-  const entry = getQuery(query)
-  entry.matches = matches
-  for (const listener of entry.listeners) listener()
-}
-
-// Absents de jsdom. Posés dès l'import : GSAP lit `matchMedia` à son chargement.
+// Absents de jsdom.
 Object.assign(window, {
-  matchMedia: (query: string) => {
-    const entry = getQuery(query)
-    return {
-      get matches() {
-        return entry.matches
-      },
-      addEventListener: (_: string, listener: () => void) => entry.listeners.add(listener),
-      removeEventListener: (_: string, listener: () => void) => entry.listeners.delete(listener),
-      addListener: () => {},
-      removeListener: () => {},
-    }
-  },
   scrollTo: () => {},
   ResizeObserver: class {
     observe() {}
@@ -54,7 +29,6 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
 const HEAD = /<head>([\s\S]*)<\/head>/.exec(readFileSync('index.html', 'utf8'))![1]!
 
 beforeEach(() => {
-  for (const entry of queries.values()) entry.matches = false
   document.head.innerHTML = HEAD
 })
 

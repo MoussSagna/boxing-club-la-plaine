@@ -39,7 +39,7 @@ export function MemberHome({ space: { members, ...changes } }: { space: MemberSp
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-linear-to-r from-black from-25% to-black/60 sm:from-32% sm:via-black/55 sm:via-58% sm:to-black/10"
+          className="absolute -inset-px bg-linear-to-r from-background from-25% to-background/60 sm:from-32% sm:via-background/55 sm:via-58% sm:to-background/10 sm:in-data-[theme=light]:via-background/20 sm:in-data-[theme=light]:to-transparent"
         />
         <div className="relative py-7 lg:py-9">
           <h1 className="display text-[clamp(2.875rem,6.4vw,5rem)] leading-[1.17]">

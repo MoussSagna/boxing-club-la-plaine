@@ -38,7 +38,8 @@ it('compte les dossiers de la saison, et ouvre ceux à traiter', async () => {
   await user.click(screen.getByRole('link', { name: /2 ?paiements en attente/ }))
   await screen.findByRole('button', { name: 'Tous (2)' })
   expect(getPath()).toBe('/admin/inscriptions')
-  expect(screen.getByRole('button', { pressed: true }).textContent).toBe('Paiement en attente (2)')
+  const filters = within(screen.getByRole('group', { name: 'Filtrer les dossiers' }))
+  expect(filters.getByRole('button', { pressed: true }).textContent).toBe('Paiement en attente (2)')
 })
 
 it('annonce les cours annulés des deux prochaines semaines seulement', async () => {

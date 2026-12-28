@@ -841,3 +841,18 @@ Chaque décision doit contenir :
 **Décision :** la page revient dans le menu, le pied de page et le plan du site.
 **Raison :** demande du client, maintenant que le bureau peut y publier. Remplace le retrait décidé auparavant.
 **Statut :** appliqué.
+
+---
+
+## 2026-12-28 — Thème clair et sombre
+
+### Deux thèmes, d'abord dans les espaces adhérent et bureau
+**Décision :** `data-theme="light"` (fond crème, cartes blanches) ou `"dark"` (l'apparence d'origine) sur le cadre des espaces. Le site public suivra dans sa propre pull request.
+**Raison :** demande du client, maquette validée le 2026-12-28 ; une page à la fois.
+**Statut :** appliqué.
+
+### Réglage de l'appareil, puis choix mémorisé
+**Décision :** sans choix, le thème suit l'appareil ; le choix « Clair / Sombre » est ensuite gardé dans le navigateur (`localStorage`, clé `theme`).
+**Raison :** aucun compte ni appel au serveur n'est nécessaire.
+**Impact :** le choix vaut pour un navigateur, pas pour tous les appareils d'une personne.
+**Statut :** appliqué.

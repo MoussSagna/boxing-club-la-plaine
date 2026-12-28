@@ -64,5 +64,6 @@ Source unique : `src/styles/tokens.css`. La palette Tailwind par défaut est dé
 
 - Couleurs brutes : `bg-black`, `bg-cream`, `text-red`, `bg-dark-red`, `border-grey`, `text-white`.
 - Tokens sémantiques, qui changent selon le thème de la section (`dark` ou `cream`) : `background`, `foreground`, `primary`, `primary-foreground`, `primary-hover`, `muted-foreground`, `border`, `ring`, `accent-text`.
+- Espaces adhérent et bureau : `light` ou `dark` sur le cadre, au choix de la personne (`useTheme`). En `light`, les cartes `cream` passent en blanc.
 - `accent-text` applique la règle ci-dessus : crème en thème sombre, rouge en thème crème.
 - Les composants utilisent les tokens sémantiques. Aucune valeur hexadécimale dans les composants (`bg-[#…]` interdit).

@@ -7,6 +7,7 @@ import { ROUTES } from '@/data/navigation'
 import { AdminPage } from '@/pages/AdminPage'
 import { ConnexionPage } from '@/pages/ConnexionPage'
 import { EspacePage } from '@/pages/EspacePage'
+import './media'
 import { sql } from './postgres'
 
 /*
@@ -93,6 +94,7 @@ Element.prototype.scrollIntoView = () => {}
 
 beforeEach(() => {
   cookies.clear()
+  localStorage.clear()
   api.mockReset()
   api.mockImplementation(fetchApi)
   vi.stubGlobal('fetch', api)

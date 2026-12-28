@@ -4,6 +4,7 @@ import { Navigate, useParams } from 'react-router'
 import { SpaceShell } from '@/components/SpaceShell'
 import { ROUTES } from '@/data/navigation'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useTheme } from '@/hooks/useTheme'
 import { getSession, signOut } from '@/lib/admin-api'
 import { AdminDashboard } from '@/sections/admin/AdminDashboard'
 import { AdminLogin } from '@/sections/admin/AdminLogin'
@@ -31,6 +32,7 @@ export function AdminPage() {
   const page = MENU.find(({ href }) => href === (section ? `${ROUTES.admin}/${section}` : ROUTES.admin))
   usePageMeta({ title: page ? `${page.label}, espace admin` : 'Espace admin', path: ROUTES.admin, noindex: true })
   const [session, setSession] = useState<Session>({ state: 'checking' })
+  const [theme] = useTheme()
 
   useEffect(() => {
     getSession().then(
@@ -49,7 +51,7 @@ export function AdminPage() {
 
   if (session.state === 'checking') {
     return (
-      <p role="status" className="p-(--gutter)">
+      <p role="status" data-theme={theme} className="min-h-dvh p-(--gutter)">
         Chargement…
       </p>
     )
