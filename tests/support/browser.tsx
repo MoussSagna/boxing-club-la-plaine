@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, configure, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -40,6 +40,12 @@ async function fetchApi(path: string, { method = 'GET', headers, body }: Request
 /** Remplaçable le temps d'un test, pour simuler une panne : `api.mockRejectedValueOnce(…)`. */
 export const api = vi.fn(fetchApi)
 
+// Le premier appel d'un fichier attend le démarrage de la base.
+configure({ asyncUtilTimeout: 5000 })
+
+// jsdom ne fait pas de mise en page.
+Element.prototype.scrollIntoView = () => {}
+
 beforeEach(() => {
   cookies.clear()
   api.mockReset()
@@ -49,8 +55,14 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
+
+/** Fixe la date du jour ; les délais continuent de s'écouler. À appeler avant d'ouvrir une session. */
+export function setToday(date: string) {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(date) })
+}
 
 /** Ouvre une adresse du site. */
 export function openPage(path: string) {
