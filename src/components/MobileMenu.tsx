@@ -100,6 +100,10 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
         dialog.showModal()
         timeline.timeScale(1).restart()
       }
+    } else if (dialog.open && timeline.totalTime() === 0) {
+      // Fermé avant la première image de l'ouverture : il n'y a rien à rejouer à l'envers,
+      // `onReverseComplete` ne viendrait jamais et le menu, invisible, bloquerait la page.
+      dialog.close()
     } else if (dialog.open) {
       timeline.timeScale(CLOSE_SPEED).reverse()
     }
@@ -174,7 +178,8 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
                   <span className="micro w-6 shrink-0 text-muted-foreground" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="overflow-hidden">
+                  {/* La marge intérieure laisse passer l'accent de « Actualités ». */}
+                  <span className="-mt-2 overflow-hidden pt-2">
                     <span
                       className="display block text-display-l leading-[1.2] transition-transform duration-300 ease-out-quart group-hover:translate-x-2"
                       data-menu-item

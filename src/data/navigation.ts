@@ -13,8 +13,18 @@ export const ROUTES = {
   confidentialite: '/politique-de-confidentialite',
   /** Page interne (développement), absente de la navigation et du sitemap. */
   designSystem: '/design-system',
+  /** Connexion des adhérents, non indexée. */
+  connexion: '/connexion',
+  /** Espace adhérent, sur connexion, non indexé. */
+  espace: '/espace',
+  espacePlanning: '/espace/planning',
   /** Espace réservé au bureau, absent de la navigation et du sitemap. */
   admin: '/admin',
+  adminAdherents: '/admin/adherents',
+  adminInscriptions: '/admin/inscriptions',
+  adminPlanning: '/admin/planning',
+  adminActualites: '/admin/actualites',
+  adminDocuments: '/admin/documents',
 } as const
 
 /** Navigation principale (header desktop + menu mobile). */
@@ -23,8 +33,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Cours', href: ROUTES.cours },
   { label: 'Planning', href: ROUTES.planning },
   { label: 'Coachs', href: ROUTES.coachs },
-  // « Actualités » est retiré de la navigation pour le moment (demande du client).
-  // La route /actualites existe toujours : il suffit de remettre l'entrée ici.
+  { label: 'Actualités', href: ROUTES.actualites },
 ]
 
 /** Liens secondaires (menu mobile + footer). */

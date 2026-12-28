@@ -6,9 +6,11 @@ import type { ClubDocument } from '../../src/types/index.js'
 import { HttpError } from './http.js'
 
 /*
- * Stockage des documents : un espace Vercel Blob PRIVÉ.
- *   index.json              → la liste des documents modifiés ou ajoutés ;
- *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt.
+ * Stockage des fichiers : un espace Vercel Blob PRIVÉ.
+ *   index.json              → la liste des documents, tant qu'aucune base n'est configurée (voir documents.ts) ;
+ *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt ;
+ *   posts/<id>/<x>.jpg      → les photos des actualités ;
+ *   dev/…                   → les fichiers déposés depuis un aperçu Vercel.
  * Rien n'est lisible sans passer par les fonctions de `api/`.
  *
  * En développement (`npm run dev`), les mêmes données vont dans le dossier local `.data/`.
@@ -17,6 +19,12 @@ import { HttpError } from './http.js'
 const INDEX = 'index.json'
 const LOCAL = join(process.cwd(), '.data')
 const ATTEMPTS = 4
+
+/**
+ * L'espace Blob est commun à la production et aux aperçus Vercel. Un aperçu range ses fichiers dans
+ * `dev/`, et ne modifie jamais ceux de la production : sans base à lui, il ne peut rien enregistrer.
+ */
+const isPreview = () => Boolean(process.env.VERCEL) && process.env.VERCEL_ENV !== 'production'
 
 const isLocal = () => process.env.BCP_LOCAL_STORAGE === '1' && !process.env.VERCEL
 
@@ -69,6 +77,9 @@ export async function readIndex({ fresh }: { fresh: boolean }): Promise<Index> {
  * le stockage : on relit la liste et on rejoue la modification, pour ne rien écraser.
  */
 export async function updateIndex(change: (documents: ClubDocument[]) => ClubDocument[]) {
+  if (isPreview()) {
+    throw new HttpError(503, 'Cet aperçu n’a pas de base de données : définissez DATABASE_URL dans Vercel (Preview).')
+  }
   for (let attempt = 1; ; attempt++) {
     const { documents, etag } = await readIndex({ fresh: true })
     const next = change(documents)
@@ -93,15 +104,25 @@ export async function updateIndex(change: (documents: ClubDocument[]) => ClubDoc
   }
 }
 
-export async function saveFile(id: string, content: Uint8Array<ArrayBuffer>): Promise<string> {
-  const pathname = `documents/${id}/${randomUUID()}.pdf`
+const KINDS = {
+  document: { folder: 'documents', extension: 'pdf', contentType: 'application/pdf' },
+  photo: { folder: 'posts', extension: 'jpg', contentType: 'image/jpeg' },
+}
+
+export async function saveFile(
+  id: string,
+  content: Uint8Array<ArrayBuffer>,
+  kind: keyof typeof KINDS = 'document',
+): Promise<string> {
+  const { folder, extension, contentType } = KINDS[kind]
+  const pathname = `${isPreview() ? 'dev/' : ''}${folder}/${id}/${randomUUID()}.${extension}`
   if (isLocal()) {
     await writeLocal(pathname, content)
   } else {
     await put(pathname, new Blob([content]), {
       ...getStore(),
       access: 'private',
-      contentType: 'application/pdf',
+      contentType,
     })
   }
   return pathname
@@ -118,6 +139,7 @@ export async function openFile(pathname: string): Promise<BodyInit | null> {
 
 /** Le document pointe déjà ailleurs : un échec ici laisse un fichier orphelin, sans autre effet. */
 export async function deleteFile(pathname: string) {
+  if (isPreview() && !pathname.startsWith('dev/')) return
   try {
     if (isLocal()) await rm(join(LOCAL, pathname), { force: true })
     else await del(pathname, getStore())

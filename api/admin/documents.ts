@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { BASE_DOCUMENTS, mergeDocuments } from '../../src/data/documents.js'
 import type { ClubDocument, DocumentSpace } from '../../src/types/index.js'
+import { readDocuments, updateDocuments } from '../_lib/documents.js'
 import { assertSameOrigin, handle, HttpError, json } from '../_lib/http.js'
 import { readPdf } from '../_lib/pdf.js'
+import { readSeason } from '../_lib/season.js'
 import { requireSession } from '../_lib/session.js'
-import { deleteFile, readIndex, saveFile, updateIndex } from '../_lib/storage.js'
+import { deleteFile, saveFile } from '../_lib/storage.js'
 
 /** Catégories ouvertes à l'ajout. L'essai et le RIB ont un emplacement unique, déjà créé. */
 const CATEGORIES: Record<DocumentSpace, ClubDocument['category'][]> = {
@@ -25,13 +27,6 @@ const replace = (stored: ClubDocument[], document: ClubDocument) =>
     ? stored.map((item) => (item.id === document.id ? document : item))
     : [...stored, document]
 
-function readSeason(value: unknown): string | null {
-  if (value === '' || value === null) return null
-  const match = typeof value === 'string' ? /^(\d{4})-(\d{4})$/.exec(value) : null
-  if (!match || Number(match[2]) !== Number(match[1]) + 1) throw new HttpError(400, 'Saison invalide.')
-  return match[0]
-}
-
 /** Nouveau document : rien n'est encore stocké, le fichier sera ajouté ensuite. */
 function createDocument(form: FormData): ClubDocument {
   const title = String(form.get('title') ?? '').trim()
@@ -51,7 +46,7 @@ function createDocument(form: FormData): ClubDocument {
 
 export const GET = handle(async (request) => {
   requireSession(request)
-  return list((await readIndex({ fresh: true })).documents)
+  return list(await readDocuments({ fresh: true }))
 })
 
 /** Dépose un PDF : nouvelle version d'un document (`id`), ou nouveau document. */
@@ -64,17 +59,17 @@ export const POST = handle(async (request) => {
   const file = form.get('file')
   if (!(file instanceof File) || file.size === 0) throw new HttpError(400, 'Choisissez un fichier PDF.')
 
-  const season = readSeason(form.get('season'))
+  const season = form.get('season') ? readSeason(form.get('season')) : null
   const content = await readPdf(file)
   const id = form.get('id')
   const created = id === null ? createDocument(form) : null
-  const target = created ?? find((await readIndex({ fresh: true })).documents, id)
+  const target = created ?? find(await readDocuments({ fresh: true }), id)
 
   const pathname = await saveFile(target.id, content)
   let previous: string | undefined
   let stored: ClubDocument[]
   try {
-    stored = await updateIndex((documents) => {
+    stored = await updateDocuments((documents) => {
       const current = created ?? find(documents, target.id)
       previous = current.file?.pathname
       return replace(documents, {
@@ -105,7 +100,7 @@ export const PATCH = handle(async (request) => {
   const hidden = body?.hidden
   if (typeof hidden !== 'boolean') throw new HttpError(400, 'Requête invalide.')
   return list(
-    await updateIndex((documents) => {
+    await updateDocuments((documents) => {
       const document = find(documents, body?.id)
       if (document.space !== 'site') throw new HttpError(400, 'Ce document n’est pas sur le site.')
       return replace(documents, { ...document, hidden })
@@ -122,7 +117,7 @@ export const DELETE = handle(async (request) => {
     throw new HttpError(400, 'Ce document fait partie du site : masquez-le plutôt.')
   }
   let pathname: string | undefined
-  const stored = await updateIndex((documents) => {
+  const stored = await updateDocuments((documents) => {
     pathname = find(documents, id).file?.pathname
     return documents.filter((item) => item.id !== id)
   })

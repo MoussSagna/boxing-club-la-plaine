@@ -786,3 +786,73 @@ Chaque décision doit contenir :
 **Décision :** l'espace ne prévoit ni certificats médicaux remplis, ni dossiers d'inscription.
 **Raison :** ce sont des données de santé, avec des obligations propres.
 **Statut :** à valider.
+
+
+---
+
+## 2026-12-27 — Neon, branches dev et production
+
+### Neon plutôt que Supabase
+**Décision :** la base de données est un projet Postgres Neon, avec une branche `dev` et une branche `production`. Remplace « Vercel Blob privé plutôt que Supabase » pour la liste des documents ; les PDF restent dans Vercel Blob.
+**Raison :** choix du client. Le site va gérer des comptes adhérents, un planning et un suivi des paiements, et le client n'avait plus de projet Supabase gratuit disponible.
+**Impact :** offre gratuite : 1 Go, retour en arrière de 6 heures, aucune sauvegarde programmée.
+**Statut :** codé et essayé sur un Postgres local ; reste à relier au projet Neon.
+
+### Connexion par `pg`
+**Décision :** pilote `pg` avec un groupe de connexions, fermé par `attachDatabasePool`.
+**Raison :** recommandation de Neon pour les fonctions Vercel ; fonctionne aussi avec un Postgres local.
+**Statut :** appliqué.
+
+### Branches Git
+**Décision :** `dev` reçoit les pull requests, `main` est la production.
+**Raison :** demande du client ; `main` déploie déjà le site en ligne.
+**Statut :** appliqué.
+
+
+---
+
+## 2026-12-27 — Connexion des adhérents
+
+### Une page à la fois
+**Décision :** chaque page de la maquette a sa pull request vers `dev`, vue par le client avant la suivante.
+**Raison :** demande du client.
+**Statut :** appliqué, en commençant par `/connexion`.
+
+### Lien à usage unique, sans envoi d'e-mail par le site
+**Décision :** le bureau transmet lui-même le lien d'accès ; un mot de passe oublié se règle en demandant un nouveau lien.
+**Raison :** envoyer des e-mails demanderait un service et un domaine configuré en plus.
+**Statut :** à valider ; les liens se créent dans `/admin/adherents` et sont valables 14 jours.
+
+### Un compte, plusieurs adhérents
+**Décision :** l'adresse e-mail identifie un compte, qui pourra suivre plusieurs personnes (un parent et ses enfants).
+**Raison :** les cours 6/11 ans et 12/16 ans concernent des mineurs.
+**Statut :** à valider.
+
+---
+
+## 2026-12-28 — Actualités
+
+### Une seule page pour tous les articles
+**Décision :** `/actualites` affiche chaque article en entier, du plus récent au plus ancien.
+**Raison :** textes courts et peu nombreux ; une page par article pourra venir plus tard.
+**Statut :** à valider.
+
+### Onglet « Actualités » remis
+**Décision :** la page revient dans le menu, le pied de page et le plan du site.
+**Raison :** demande du client, maintenant que le bureau peut y publier. Remplace le retrait décidé auparavant.
+**Statut :** appliqué.
+
+---
+
+## 2026-12-28 — Thème clair et sombre
+
+### Deux thèmes, d'abord dans les espaces adhérent et bureau
+**Décision :** `data-theme="light"` (fond crème, cartes blanches) ou `"dark"` (l'apparence d'origine) sur le cadre des espaces. Le site public suivra dans sa propre pull request.
+**Raison :** demande du client, maquette validée le 2026-12-28 ; une page à la fois.
+**Statut :** appliqué.
+
+### Réglage de l'appareil, puis choix mémorisé
+**Décision :** sans choix, le thème suit l'appareil ; le choix « Clair / Sombre » est ensuite gardé dans le navigateur (`localStorage`, clé `theme`).
+**Raison :** aucun compte ni appel au serveur n'est nécessaire.
+**Impact :** le choix vaut pour un navigateur, pas pour tous les appareils d'une personne.
+**Statut :** appliqué.

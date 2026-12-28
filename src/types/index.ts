@@ -56,14 +56,17 @@ export type CoachesPageContent = {
   text: string
 }
 
-export type NewsArticle = {
+/** Actualité du club, écrite par le bureau. */
+export type Post = {
   id: string
   title: string
-  excerpt: string
-  date: string
-  category: string
-  image: string
-  href: string
+  body: string
+  /** Faux : brouillon, visible du bureau seulement. */
+  published: boolean
+  /** Jour de la première publication (AAAA-MM-JJ). */
+  day: string | null
+  /** Adresse de la photo. */
+  photo: string | null
 }
 
 export type DayId =
@@ -341,6 +344,80 @@ export type PublicDocument = {
   category: SiteCategory
   /** `null` : document pas encore fourni — jamais de lien fabriqué. */
   href: string | null
+}
+
+/** Compte d'un adhérent, créé par le club. */
+export type Account = { email: string }
+
+/** Appellations du club : BEA (loisir), BA (compétiteurs), et les deux groupes de jeunes. */
+export type Formula = 'bea' | 'ba' | '6-11' | '12-16'
+
+/** Inscription d'une personne pour une saison. */
+export type Registration = {
+  season: string
+  formula: Formula
+  licenceNumber: string | null
+  licenceValidated: boolean
+  /** `null` : montant pas encore indiqué par le bureau. */
+  amountCents: number | null
+  /** Jour (AAAA-MM-JJ) où le bureau a constaté le virement. */
+  paidOn: string | null
+}
+
+/** Personne suivie par un compte : l'adhérent, ou l'enfant d'un parent. */
+export type Member = {
+  id: string
+  firstName: string
+  lastName: string
+  registrations: Registration[]
+}
+
+/** Adhérent vu par le bureau. */
+export type AdminMember = Member & {
+  email: string
+  /** active : mot de passe choisi — pending : lien valable, pas encore utilisé — expired : lien à refaire */
+  access: 'active' | 'pending' | 'expired'
+}
+
+export type MembersUpdate = {
+  members: AdminMember[]
+  /** Jeton du lien d'accès qui vient d'être créé : il n'est affiché qu'une fois. */
+  token: string | null
+}
+
+export type Cancellation = {
+  /** Identifiant de la séance (`src/data/schedule.ts`) ou du cours ajouté. */
+  sessionId: string
+  /** AAAA-MM-JJ */
+  day: string
+  reason: string
+}
+
+/** À qui s'adresse un cours ajouté par le bureau. */
+export type Audience = 'bea-ba' | Formula
+
+/** Cours ajouté par le bureau, en plus du planning officiel. */
+export type AddedCourse = {
+  id: string
+  /** AAAA-MM-JJ */
+  firstDay: string
+  /** Chaque semaine à partir de `firstDay`, sinon ce jour-là seulement. */
+  weekly: boolean
+  start: string
+  end: string
+  audience: Audience
+  coachIds: string[]
+}
+
+/** Ce qui change le planning officiel sur une période. */
+export type PlanningChanges = {
+  cancellations: Cancellation[]
+  courses: AddedCourse[]
+}
+
+export type MemberSpace = PlanningChanges & {
+  account: Account
+  members: Member[]
 }
 
 /** Fragment de texte ; `strong` le met en évidence typographiquement. */

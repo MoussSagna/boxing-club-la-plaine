@@ -15,6 +15,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Thème clair des espaces : barre de défilement et rebond de page assortis. */
+  html:has([data-theme='light']) {
+    background-color: var(--color-cream);
+    color-scheme: light;
+  }
+
   /* Bloque le scroll de la page quand le menu mobile (dialog) est ouvert. */
   html:has(dialog[open]) {
     overflow: hidden;
@@ -32,6 +38,11 @@
   [data-theme] {
     background-color: var(--background);
     color: var(--foreground);
+  }
+
+  /* Carte blanche sur fond crème : un filet la détache du fond. */
+  [data-theme='light'] [data-theme='cream'] {
+    box-shadow: 0 0 0 1px var(--border);
   }
 
   :focus-visible {

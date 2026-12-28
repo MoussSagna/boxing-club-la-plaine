@@ -4,6 +4,7 @@
 - [ ] TypeScript sans erreur
 - [ ] Lint sans erreur
 - [ ] Build réussi
+- [ ] Tests réussis (`npm test`), et tests ajoutés pour ce qui change
 - [ ] Pas de `any` inutile
 - [ ] Pas de console.log oublié
 
