@@ -76,6 +76,10 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Cours :** les horaires restent dans `src/data/schedule.ts` ; `src/lib/calendar.ts` en fait des séances datées, à l'heure de Paris, selon la formule de chacun.
 - **Cadre :** `SpaceShell` n'affiche dans le menu que les pages déjà construites.
 
+## Tableau de bord (/admin)
+- N'enregistre rien et n'a pas de fonction à lui : il compte ce que renvoient déjà les fonctions Adhérents, Documents et Planning, pour la saison en cours.
+- Un nombre ouvre la page concernée, déjà filtrée (`/admin/inscriptions?filtre=licence` ou `payment`).
+
 ## Admin Adhérents (/admin/adherents)
 - **API :** `api/admin/members.ts` (liste, ajout, modification, suppression, nouveau lien d'accès). Le jeton d'un lien n'est renvoyé qu'à sa création.
 - **Adresse e-mail :** elle désigne le compte. Deux personnes avec la même adresse partagent un compte ; changer l'adresse d'une personne seule corrige son compte, sinon la personne passe sur un autre compte.

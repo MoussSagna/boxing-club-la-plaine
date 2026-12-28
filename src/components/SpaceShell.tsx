@@ -35,14 +35,14 @@ export function SpaceShell({ label, menu, identity, onSignOut, children }: Space
         </AppLink>
         <nav
           aria-label={label}
-          className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:flex-col lg:gap-1.5 lg:border-0 lg:p-0"
+          className="fixed inset-x-0 bottom-0 z-10 flex justify-between px-1 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:flex-col lg:justify-start lg:gap-1.5 lg:border-0 lg:p-0"
         >
           {menu.map(({ href, Icon, label: name }) => (
             <NavLink
               key={href}
               to={href}
               end
-              className="flex min-h-16 flex-col items-center justify-center gap-1 border-t-3 border-transparent text-xs font-medium aria-[current=page]:border-primary lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3.5 lg:rounded-control lg:border-0 lg:px-3.5 lg:text-sm lg:aria-[current=page]:bg-primary lg:aria-[current=page]:text-primary-foreground"
+              className="flex min-h-16 grow flex-col items-center justify-center gap-1 border-t-3 border-transparent text-[0.6875rem] font-medium max-[22rem]:text-[0.625rem] max-[22rem]:tracking-tight aria-[current=page]:border-primary lg:min-h-12 lg:grow-0 lg:flex-row lg:justify-start lg:gap-3.5 lg:rounded-control lg:border-0 lg:px-3.5 lg:text-sm lg:aria-[current=page]:bg-primary lg:aria-[current=page]:text-primary-foreground"
             >
               <Icon aria-hidden className="size-5.5" />
               {name}
