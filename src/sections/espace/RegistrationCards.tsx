@@ -3,6 +3,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { AppLink } from '@/components/ui/link'
 import { ROUTES } from '@/data/navigation'
 import { FORMULAS, formatDay } from '@/lib/calendar'
+import { formatAmount, getBalance } from '@/lib/members'
 import type { Member, Registration } from '@/types'
 
 function Card({ label, value, children }: { label: string; value: string; children: ReactNode }) {
@@ -15,12 +16,35 @@ function Card({ label, value, children }: { label: string; value: string; childr
   )
 }
 
-const formatAmount = (cents: number) =>
-  new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100)
+function PaymentCard({ registration }: { registration: Registration }) {
+  const { amountCents, payments } = registration
+  const { paid, remaining, settled } = getBalance(registration)
+  return (
+    <Card label="Règlement" value={amountCents === null ? 'Montant à venir' : formatAmount(amountCents)}>
+      <StatusBadge done={settled}>
+        {settled ? 'Reçu' : paid > 0 && remaining !== null ? `Reste ${formatAmount(remaining)}` : 'En attente'}
+      </StatusBadge>
+      {payments.length > 0 && (
+        <ul aria-label="Versements reçus" className="text-sm">
+          {payments.map((payment, index) => (
+            <li key={index}>
+              {formatAmount(payment.amountCents)} reçus le{' '}
+              {formatDay(payment.paidOn, { day: 'numeric', month: 'long', year: 'numeric' })}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!settled && (
+        <p className="text-sm">
+          Par virement.{' '}
+          <AppLink href={`${ROUTES.inscription}#etape-reglement`} variant="inline">
+            Trouver le RIB
+          </AppLink>
+        </p>
+      )}
+    </Card>
+  )
+}
 
 type RegistrationCardsProps = {
   member: Member
@@ -53,24 +77,7 @@ export function RegistrationCards({ member, registration, season }: Registration
               {registration.licenceValidated ? 'Validée' : 'En attente'}
             </StatusBadge>
           </Card>
-          <Card
-            label="Règlement"
-            value={registration.amountCents === null ? 'Montant à venir' : formatAmount(registration.amountCents)}
-          >
-            <StatusBadge done={registration.paidOn !== null}>{registration.paidOn ? 'Reçu' : 'En attente'}</StatusBadge>
-            <p className="text-sm">
-              {registration.paidOn ? (
-                `Virement reçu le ${formatDay(registration.paidOn, { day: 'numeric', month: 'long', year: 'numeric' })}.`
-              ) : (
-                <>
-                  Par virement.{' '}
-                  <AppLink href={`${ROUTES.inscription}#etape-reglement`} variant="inline">
-                    Trouver le RIB
-                  </AppLink>
-                </>
-              )}
-            </p>
-          </Card>
+          <PaymentCard registration={registration} />
         </div>
       ) : (
         <p className="rounded-card border border-border p-5">

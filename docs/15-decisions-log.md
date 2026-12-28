@@ -871,3 +871,13 @@ Chaque décision doit contenir :
 **Décision :** un petit script dans `index.html` pose `data-mode` sur `<html>` ; `src/lib/theme.ts` prend le relais. Un test vérifie que les deux donnent le même résultat.
 **Raison :** éviter un éclair noir au chargement pour qui a choisi le thème clair.
 **Statut :** appliqué.
+
+---
+
+## 2026-12-28 — Paiement en plusieurs fois
+
+### Des versements au lieu d'une case « Virement reçu »
+**Décision :** le bureau note chaque versement (montant et date) dans le dossier d'inscription ; le site le déduit de la cotisation. L'adhérent voit ses versements et le reste à payer dans son espace.
+**Raison :** demande du client, certains adhérents règlent en plusieurs fois.
+**Impact :** un dossier n'est « Complet » que lorsque le reste à payer est nul. Migration `0006_payments.sql`, à appliquer avant la mise en ligne.
+**Statut :** à valider.

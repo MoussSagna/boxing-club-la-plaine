@@ -7,7 +7,7 @@ import { useAdminAction } from '@/hooks/useAdminAction'
 import { getDocuments, getMembers, getPlanning } from '@/lib/admin-api'
 import { addDays, getClubNow, getUpcomingSessions } from '@/lib/calendar'
 import { getCurrentSeason, needsAction } from '@/lib/documents'
-import { getRegistration } from '@/lib/members'
+import { getBalance, getRegistration } from '@/lib/members'
 import { ActionMessage } from '@/sections/admin/ActionMessage'
 import { CancelledCourses } from '@/sections/espace/CancelledCourses'
 
@@ -25,7 +25,7 @@ async function loadSummary() {
     season,
     registered: registrations.length,
     licences: registrations.filter(({ licenceValidated }) => !licenceValidated).length,
-    payments: registrations.filter(({ paidOn }) => !paidOn).length,
+    payments: registrations.filter((registration) => !getBalance(registration).settled).length,
     documents: documents.filter((item) => item.space === 'site' && needsAction(item, season)).length,
     cancelled: getUpcomingSessions({ days: scheduleDays, changes, formulas: [], now }).filter(
       (session) => session.cancelled,

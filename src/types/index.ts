@@ -354,6 +354,13 @@ export type Account = { email: string }
 /** Appellations du club : BEA (loisir), BA (compétiteurs), et les deux groupes de jeunes. */
 export type Formula = 'bea' | 'ba' | '6-11' | '12-16'
 
+/** Versement noté par le bureau : tout ou partie de la cotisation. */
+export type Payment = {
+  amountCents: number
+  /** Jour (AAAA-MM-JJ) où le bureau l'a constaté. */
+  paidOn: string
+}
+
 /** Inscription d'une personne pour une saison. */
 export type Registration = {
   season: string
@@ -362,8 +369,8 @@ export type Registration = {
   licenceValidated: boolean
   /** `null` : montant pas encore indiqué par le bureau. */
   amountCents: number | null
-  /** Jour (AAAA-MM-JJ) où le bureau a constaté le virement. */
-  paidOn: string | null
+  /** Versements reçus, du plus ancien au plus récent. */
+  payments: Payment[]
 }
 
 /** Personne suivie par un compte : l'adhérent, ou l'enfant d'un parent. */
