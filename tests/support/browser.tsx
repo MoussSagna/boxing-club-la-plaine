@@ -1,5 +1,6 @@
+import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
 import { cleanup, configure, render } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { ROUTES } from '@/data/navigation'
@@ -17,6 +18,39 @@ type Module = Record<string, (request: Request) => Promise<Response>>
 const SITE = 'https://club.test'
 const API = import.meta.glob<Module>(['../../api/**/*.ts', '!../../api/_lib/**'])
 
+const PageFormData = globalThis.FormData
+
+/** Choisit un PDF dans un champ de fichier. */
+export async function chooseFile(user: UserEvent, input: HTMLElement, content: string) {
+  await user.upload(input, new File([content], 'document.pdf'))
+  // jsdom ignore le fichier choisi ainsi : il croit le champ vide, et ne le met pas dans FormData.
+  input.removeAttribute('required')
+}
+Object.assign(globalThis, {
+  FormData: class extends PageFormData {
+    constructor(form?: HTMLFormElement) {
+      super(form)
+      for (const { name, files } of form?.querySelectorAll<HTMLInputElement>('input[type=file]') ?? []) {
+        if (files?.[0]) this.set(name, files[0])
+      }
+    }
+  },
+})
+
+// Les fonctions de `api/` attendent les fichiers de Node, pas ceux de jsdom.
+const NODE_FILES = { Blob: NodeBlob, File: NodeFile }
+const PAGE_FILES = { Blob: globalThis.Blob, File: globalThis.File }
+
+/** Passe un formulaire de jsdom à Node. */
+async function toNodeForm(form: FormData) {
+  const copy = await new Response('', { headers: { 'content-type': 'application/x-www-form-urlencoded' } }).formData()
+  for (const [name, value] of form) {
+    if (typeof value === 'string') copy.set(name, value)
+    else copy.set(name, new NodeFile([Buffer.from(await value.arrayBuffer())], value.name) as unknown as File)
+  }
+  return copy
+}
+
 /** Cookies gardés par le navigateur. Un test peut en ajouter, ou les vider. */
 export const cookies = new Map<string, string>()
 
@@ -27,11 +61,15 @@ export function setCookie(value: string) {
 
 async function fetchApi(path: string, { method = 'GET', headers, body }: RequestInit = {}) {
   const url = new URL(path, SITE)
+  if (body instanceof FormData) {
+    body = await toNodeForm(body)
+    Object.assign(globalThis, NODE_FILES)
+  }
   const module = await API[`../..${url.pathname}.ts`]!()
   const cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ')
   const response = await module[method]!(
     new Request(url, { method, body, headers: { ...(headers as object), host: url.host, origin: SITE, cookie } }),
-  )
+  ).finally(() => Object.assign(globalThis, PAGE_FILES))
   const created = response.headers.get('set-cookie')
   if (created) setCookie(created)
   return response
