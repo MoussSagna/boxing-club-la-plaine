@@ -95,4 +95,5 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Outil :** Vitest. `tests/api` appelle les fonctions de `api/` ; `tests/pages` affiche les pages et clique comme un visiteur.
 - **Sans rien simuler d'autre que l'extérieur :** `tests/support/setup.ts` remplace `pg` par un Postgres en mémoire (PGlite, avec les migrations de `db/`) et Vercel Blob par un tableau. Une page testée appelle les vraies fonctions, qui lisent cette base.
 - **Droits :** `tests/api/access.test.ts` parcourt toutes les méthodes des fonctions du bureau. Une nouvelle fonction s'ajoute à sa liste `OFFICE`.
+- **Pages publiques :** `tests/pages/site.test.tsx` visite chaque adresse de `public/sitemap.xml` avec le vrai routeur (titre, description, liens, images). Une nouvelle page est testée dès qu'elle y est ajoutée ; une page volontairement absente du plan s'ajoute à `HIDDEN`.
 - **Attention :** `vitest.config.ts` ne reprend pas `vite.config.ts`, dont le greffon local lirait `.env.local` et donc la vraie base.
