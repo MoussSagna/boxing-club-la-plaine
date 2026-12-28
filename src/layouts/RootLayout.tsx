@@ -4,6 +4,8 @@ import { Footer } from '@/components/Footer'
 import { GrainOverlay } from '@/components/GrainOverlay'
 import { Navbar } from '@/components/Navbar'
 import { PageTransition } from '@/components/PageTransition'
+import { useTheme } from '@/hooks/useTheme'
+import { refreshScrollTriggers } from '@/lib/gsap'
 
 const MAIN_ID = 'contenu'
 
@@ -39,6 +41,7 @@ export function RootLayout() {
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const previousPathname = useRef(pathname)
+  const [theme] = useTheme()
   const [announcement, setAnnouncement] = useState('')
 
   // À chaque navigation : le focus va sur le contenu et le titre de la nouvelle page
@@ -50,6 +53,9 @@ export function RootLayout() {
     // Les pages ont déjà mis à jour document.title (effets enfants avant effets parents).
     setAnnouncement(document.title)
   }, [pathname])
+
+  // Le hero n'a pas la même hauteur dans les deux thèmes : les animations au défilement suivent.
+  useEffect(refreshScrollTriggers, [theme])
 
   return (
     <>

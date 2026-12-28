@@ -13,7 +13,7 @@ import type { ClubHistoryContent } from '@/types'
 
 type ClubHistoryProps = {
   content: ClubHistoryContent
-  /** `cream` après le hero sombre : papier, archive. `dark` reste disponible. */
+  /** Impose un thème (aperçus de /design-system). */
   theme?: 'dark' | 'cream'
   /** Identifiant de la section (ancre). Doit être unique dans la page. */
   id?: string
@@ -28,7 +28,7 @@ type ClubHistoryProps = {
  * Chaque temps se révèle une fois, à son entrée dans l'écran, plus discrètement que le hero.
  * Tout le contenu est dans la page sans l'animation ; en reduced motion, simple fondu.
  */
-export function ClubHistory({ content, theme = 'cream', id = 'histoire' }: ClubHistoryProps) {
+export function ClubHistory({ content, theme, id = 'histoire' }: ClubHistoryProps) {
   const ref = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
   const titleId = `${id}-titre`

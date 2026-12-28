@@ -226,8 +226,8 @@ function NavigationShowcase() {
           (ici « Page active »).
         </li>
         <li>
-          Thème : le vrai header, en haut de l’écran, passe en light quand une section crème
-          arrive sous lui. Faire défiler jusqu’au bloc « Thème cream » pour le voir.
+          Thème : le vrai header, en haut de l’écran, suit le thème choisi
+          avec le bouton lune ou soleil.
         </li>
         <li>
           Menu mobile : sous 1024 px de large, le bouton MENU ouvre le menu plein écran.

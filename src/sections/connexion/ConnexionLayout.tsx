@@ -3,6 +3,7 @@ import { Logo } from '@/components/Logo'
 import { AppLink } from '@/components/ui/link'
 import { ROUTES } from '@/data/navigation'
 import { SITE } from '@/data/site'
+import { useSectionTheme } from '@/hooks/useTheme'
 
 const PHOTO = '/assets/images/club/salle-sacs'
 
@@ -12,10 +13,10 @@ type ConnexionLayoutProps = {
   children: ReactNode
 }
 
-/** Photo de la salle en fond, assombrie du côté du formulaire. */
+/** Photo de la salle en fond, fondue dans la page du côté du formulaire. */
 export function ConnexionLayout({ title, subtitle, children }: ConnexionLayoutProps) {
   return (
-    <main data-theme="dark" className="relative flex min-h-dvh overflow-hidden">
+    <main data-theme={useSectionTheme()} className="relative flex min-h-dvh overflow-hidden">
       <picture>
         <source type="image/avif" srcSet={`${PHOTO}-720.avif 720w, ${PHOTO}-1086.avif 1086w`} sizes="100vw" />
         <img
@@ -26,7 +27,7 @@ export function ConnexionLayout({ title, subtitle, children }: ConnexionLayoutPr
       </picture>
       <div
         aria-hidden
-        className="absolute inset-0 bg-black/85 md:bg-transparent md:bg-linear-to-r md:from-black md:from-30% md:via-black/85 md:via-60% md:to-black/30"
+        className="absolute inset-0 bg-background/85 md:bg-transparent md:bg-linear-to-r md:from-background md:from-30% md:via-background/85 md:via-60% md:to-background/30"
       />
 
       <div className="relative flex w-full max-w-lg flex-col justify-center gap-7 px-(--gutter) py-9">

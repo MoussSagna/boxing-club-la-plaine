@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { AppLink } from '@/components/ui/link'
 import { SITE } from '@/data/site'
+import { useTheme } from '@/hooks/useTheme'
 import { signIn } from '@/lib/admin-api'
 import { cn } from '@/lib/utils'
 import { CONTROL } from '@/sections/admin/fields'
@@ -16,6 +17,7 @@ type AdminLoginProps = {
 }
 
 export function AdminLogin({ notice, onSignedIn }: AdminLoginProps) {
+  const [theme] = useTheme()
   const [error, setError] = useState(notice)
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
@@ -35,8 +37,8 @@ export function AdminLogin({ notice, onSignedIn }: AdminLoginProps) {
   }
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <div data-theme="dark" className="flex flex-col justify-between gap-10 px-(--gutter) py-10 lg:py-14">
+    <main data-theme={theme} className="grid min-h-dvh lg:grid-cols-2">
+      <div className="flex flex-col justify-between gap-10 px-(--gutter) py-10 lg:py-14">
         <AppLink href="/" className="self-start">
           <Logo className="size-20 lg:size-28" alt={`${SITE.name}, retour au site`} />
         </AppLink>

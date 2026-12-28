@@ -9,7 +9,6 @@ import type { NavItem } from '@/types'
 
 type PlanningCalloutProps = {
   id: string
-  theme: 'dark' | 'cream'
   eyebrow?: string
   title: { lines: string[]; accent: string }
   size?: 'xl' | 'l'
@@ -22,7 +21,6 @@ type PlanningCalloutProps = {
 /** Bloc d'appel : grand titre, une phrase, un ou deux liens. Sert au renvoi vers les coachs et à la clôture. */
 export function PlanningCallout({
   id,
-  theme,
   eyebrow,
   title,
   size = 'l',
@@ -33,7 +31,7 @@ export function PlanningCallout({
   const ref = useRowReveal<HTMLDivElement>()
 
   return (
-    <Section theme={theme} spacing="large" aria-labelledby={id}>
+    <Section spacing="large" aria-labelledby={id}>
       <div ref={ref} className="flex flex-col items-start gap-8 lg:gap-10">
         {eyebrow && <SectionEyebrow data-row-fade>{eyebrow}</SectionEyebrow>}
         <SectionTitle id={id} size={size}>

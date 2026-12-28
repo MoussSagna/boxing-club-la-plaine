@@ -1,8 +1,10 @@
 import { useRef } from 'react'
 import { Section } from '@/components/Section'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useTheme } from '@/hooks/useTheme'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { DISTANCE, DURATION, EASE, STAGGER } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 import { HeroActions } from '@/sections/hero/HeroActions'
 import { HeroMedia } from '@/sections/hero/HeroMedia'
 import { HeroMeta } from '@/sections/hero/HeroMeta'
@@ -23,7 +25,9 @@ const ENTRANCE = {
 
 /**
  * Hero de la homepage : photographie plein cadre, titre monumental, CTA.
- * Il passe sous le header (marge négative) et lui demande d'être transparent.
+ * En sombre, il passe sous le header (marge négative) et lui demande d'être transparent.
+ * En clair, la photographie est un bandeau sous le header et le titre se lit dessous, en noir
+ * sur crème : il est un peu plus petit, pour que tout tienne dans le premier écran.
  *
  * Entrée : image (rideau vertical + léger dézoom) → lignes du titre → mentions →
  * CTA → détails. Reduced motion : un seul fondu court, aucun mouvement.
@@ -31,6 +35,8 @@ const ENTRANCE = {
 export function Hero({ content }: { content: HeroContent }) {
   const ref = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
+  const [theme] = useTheme()
+  const isLight = theme === 'light'
 
   useGSAP(
     () => {
@@ -90,20 +96,30 @@ export function Hero({ content }: { content: HeroContent }) {
   return (
     <Section
       ref={ref}
-      theme="dark"
       spacing="none"
       contained={false}
-      data-header="transparent"
+      data-header={isLight ? undefined : 'transparent'}
       aria-labelledby={TITLE_ID}
-      className="relative isolate -mt-(--header-height) flex min-h-svh flex-col justify-end overflow-hidden"
+      className="relative isolate -mt-(--header-height) flex min-h-svh flex-col justify-end overflow-hidden in-data-[mode=light]:[--hero-title-size:min(27vw,15svh)] md:in-data-[mode=light]:[--hero-title-size:min(14vw,21svh,16rem)]"
     >
       {/* Mobile et tablet : l'image occupe le haut du hero (bandeau), pour ne pas recadrer
           à l'excès une photographie très horizontale. À partir de 1024px : plein cadre. */}
-      <HeroMedia {...content.media} className="bottom-auto h-[56svh] lg:bottom-0 lg:h-auto" />
+      <HeroMedia
+        {...content.media}
+        {...(isLight && { overlay: 'light' as const, focalPoint: content.media.focalPointLight })}
+        className={
+          isLight
+            ? 'relative mt-(--header-height) h-auto min-h-[26svh] flex-1'
+            : 'bottom-auto h-[56svh] lg:bottom-0 lg:h-auto'
+        }
+      />
 
       <div
         data-hero-content
-        className="container-site flex flex-col gap-5 pt-[calc(var(--header-height)+2rem)] pb-6 md:gap-6 md:pb-8 lg:pb-10"
+        className={cn(
+          'container-site flex flex-col gap-5 pb-6 md:gap-6 md:pb-8 lg:pb-10',
+          isLight ? 'pt-4' : 'pt-[calc(var(--header-height)+2rem)]',
+        )}
       >
         <HeroMeta since={content.since} items={content.meta} />
 
@@ -117,7 +133,7 @@ export function Hero({ content }: { content: HeroContent }) {
           />
         </div>
 
-        <HeroScrollIndicator className="hidden md:flex" />
+        {!isLight && <HeroScrollIndicator className="hidden md:flex" />}
       </div>
     </Section>
   )

@@ -15,8 +15,8 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Thème clair des espaces : barre de défilement et rebond de page assortis. */
-  html:has([data-theme='light']) {
+  /* Thème choisi, posé sur <html> par src/lib/theme.ts : fond de page et barre de défilement assortis. */
+  html[data-mode='light'] {
     background-color: var(--color-cream);
     color-scheme: light;
   }

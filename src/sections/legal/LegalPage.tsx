@@ -101,7 +101,7 @@ export function LegalPage({ content }: { content: LegalPageContent }) {
         </div>
       </Section>
 
-      <Section theme="cream" spacing="medium">
+      <Section spacing="medium">
         {content.sections.map((section) => (
           <SectionBlock key={section.id} section={section} />
         ))}

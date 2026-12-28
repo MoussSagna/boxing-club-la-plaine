@@ -16,7 +16,7 @@ export function CoursesOutro({ content }: { content: CoursesPageContent['outro']
   const sessionCount = scheduleDays.reduce((total, day) => total + day.sessions.length, 0)
 
   return (
-    <Section theme="cream" spacing="large" aria-labelledby={TITLE_ID}>
+    <Section spacing="large" aria-labelledby={TITLE_ID}>
       <div ref={ref} className="flex flex-col items-start gap-8 lg:gap-10">
         <SectionEyebrow data-row-fade>{content.eyebrow}</SectionEyebrow>
         <SectionTitle id={TITLE_ID} size="xl">

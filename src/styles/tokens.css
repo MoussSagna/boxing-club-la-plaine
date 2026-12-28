@@ -104,8 +104,7 @@
 
 /*
  * Tokens sémantiques (convention shadcn/ui).
- * Thème par défaut : sombre. `data-theme="cream"` bascule une section
- * sur le fond éditorial crème.
+ * Thème par défaut : sombre. `data-theme="cream"` passe un bloc sur fond crème.
  */
 :root,
 [data-theme='dark'] {
@@ -121,7 +120,11 @@
   --accent-text: var(--color-cream);
 }
 
-/* `light` : thème clair des espaces adhérent et bureau, choisi par la personne (useTheme). */
+/*
+ * Thème clair, au choix de la personne (useTheme) : `data-mode` sur <html>, `light` sur le cadre
+ * des espaces adhérent et bureau, `cream` sur les blocs du site public.
+ */
+[data-mode='light'],
 [data-theme='light'],
 [data-theme='cream'] {
   --background: var(--color-cream);
