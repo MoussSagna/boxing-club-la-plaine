@@ -56,14 +56,17 @@ export type CoachesPageContent = {
   text: string
 }
 
-export type NewsArticle = {
+/** Actualité du club, écrite par le bureau. */
+export type Post = {
   id: string
   title: string
-  excerpt: string
-  date: string
-  category: string
-  image: string
-  href: string
+  body: string
+  /** Faux : brouillon, visible du bureau seulement. */
+  published: boolean
+  /** Jour de la première publication (AAAA-MM-JJ). */
+  day: string | null
+  /** Adresse de la photo. */
+  photo: string | null
 }
 
 export type DayId =

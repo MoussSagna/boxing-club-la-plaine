@@ -15,7 +15,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok || body === null) {
     const fallback =
       response.status === 413
-        ? 'Ce PDF dépasse 4 Mo. Réduisez-le puis réessayez.'
+        ? 'Ce fichier dépasse 4 Mo. Réduisez-le puis réessayez.'
         : 'Le service ne répond pas. Réessayez dans un instant.'
     throw new ApiError(response.status, body?.error ?? fallback)
   }

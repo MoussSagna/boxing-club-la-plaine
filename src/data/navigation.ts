@@ -23,6 +23,7 @@ export const ROUTES = {
   adminAdherents: '/admin/adherents',
   adminInscriptions: '/admin/inscriptions',
   adminPlanning: '/admin/planning',
+  adminActualites: '/admin/actualites',
   adminDocuments: '/admin/documents',
 } as const
 

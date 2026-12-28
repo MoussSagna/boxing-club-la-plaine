@@ -91,6 +91,12 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 - **Calcul :** `getDatedSessions` (`src/lib/calendar.ts`) réunit les deux. `WeekCalendar` affiche la semaine, en grille ou en liste.
 - **Visible par :** les adhérents connectés, sur `/espace` et `/espace/planning` (`GET /api/space?from=…&to=…`, une semaine). La page publique `/planning` ne montre pas ces changements.
 
+## Actualités (/admin/actualites et /actualites)
+- **Table :** `posts`. Un brouillon a `published = false`. La date affichée est celle de la première publication.
+- **API :** `api/admin/posts.ts` (bureau) et `api/posts.ts` (public : la liste, ou une photo avec `?photo=<id>`). Avec elles, le site a 12 fonctions, le maximum de l'offre Vercel gratuite : une nouvelle fonction demande d'en réunir deux.
+- **Photos :** réduites à 1600 px et converties en JPEG dans le navigateur (`src/lib/photo.ts`), ce qui efface aussi le lieu de la prise de vue. Rangées dans Vercel Blob sous `posts/`, une par actualité.
+- **Texte :** sans mise en forme ; les retours à la ligne sont gardés.
+
 ## Tests (tests/)
 - **Outil :** Vitest. `tests/api` appelle les fonctions de `api/` ; `tests/pages` affiche les pages et clique comme un visiteur.
 - **Sans rien simuler d'autre que l'extérieur :** `tests/support/setup.ts` remplace `pg` par un Postgres en mémoire (PGlite, avec les migrations de `db/`) et Vercel Blob par un tableau. Une page testée appelle les vraies fonctions, qui lisent cette base.

@@ -2,11 +2,12 @@ import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
 import { cleanup, configure, render } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { ROUTES } from '@/data/navigation'
 import { AdminPage } from '@/pages/AdminPage'
 import { ConnexionPage } from '@/pages/ConnexionPage'
 import { EspacePage } from '@/pages/EspacePage'
+import { sql } from './postgres'
 
 /*
  * Affiche les pages comme dans le navigateur. Leurs appels à `/api/…` arrivent aux vraies fonctions
@@ -20,9 +21,10 @@ const API = import.meta.glob<Module>(['../../api/**/*.ts', '!../../api/_lib/**']
 
 const PageFormData = globalThis.FormData
 
-/** Choisit un PDF dans un champ de fichier. */
+/** Choisit un fichier dans un champ : un PDF, ou une photo si le champ en attend une. */
 export async function chooseFile(user: UserEvent, input: HTMLElement, content: string) {
-  await user.upload(input, new File([content], 'document.pdf'))
+  const isPhoto = input.getAttribute('accept')?.includes('image/')
+  await user.upload(input, new File([content], isPhoto ? 'photo.jpg' : 'document.pdf', { type: isPhoto ? 'image/jpeg' : '' }))
   // jsdom ignore le fichier choisi ainsi : il croit le champ vide, et ne le met pas dans FormData.
   input.removeAttribute('required')
 }
@@ -78,8 +80,13 @@ async function fetchApi(path: string, { method = 'GET', headers, body }: Request
 /** Remplaçable le temps d'un test, pour simuler une panne : `api.mockRejectedValueOnce(…)`. */
 export const api = vi.fn(fetchApi)
 
-// Le premier appel d'un fichier attend le démarrage de la base.
 configure({ asyncUtilTimeout: 5000 })
+
+// La base et les fonctions démarrent avant le premier test : sur une machine lente, cela prend
+// plus de temps que l'attente d'un affichage.
+beforeAll(async () => {
+  await Promise.all([sql('select 1'), ...Object.values(API).map((load) => load())])
+}, 60_000)
 
 // jsdom ne fait pas de mise en page.
 Element.prototype.scrollIntoView = () => {}
