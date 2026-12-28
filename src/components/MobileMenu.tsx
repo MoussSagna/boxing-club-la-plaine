@@ -100,6 +100,10 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
         dialog.showModal()
         timeline.timeScale(1).restart()
       }
+    } else if (dialog.open && timeline.totalTime() === 0) {
+      // Fermé avant la première image de l'ouverture : il n'y a rien à rejouer à l'envers,
+      // `onReverseComplete` ne viendrait jamais et le menu, invisible, bloquerait la page.
+      dialog.close()
     } else if (dialog.open) {
       timeline.timeScale(CLOSE_SPEED).reverse()
     }
