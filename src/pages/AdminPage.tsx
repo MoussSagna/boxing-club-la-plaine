@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, IdCard, Newspaper, Users } from 'lucide-react'
+import { CalendarDays, FileText, IdCard, LayoutDashboard, Newspaper, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { SpaceShell } from '@/components/SpaceShell'
@@ -7,6 +7,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { getSession, signOut } from '@/lib/admin-api'
 import { AdminDashboard } from '@/sections/admin/AdminDashboard'
 import { AdminLogin } from '@/sections/admin/AdminLogin'
+import { HomeSection } from '@/sections/admin/home/HomeSection'
 import { MembersSection } from '@/sections/admin/members/MembersSection'
 import { PlanningSection } from '@/sections/admin/planning/PlanningSection'
 import { PostsSection } from '@/sections/admin/posts/PostsSection'
@@ -16,6 +17,7 @@ type Session = { state: 'checking' } | { state: 'connected' } | { state: 'signed
 
 /** Une entrée par page déjà construite. */
 const MENU = [
+  { label: 'Accueil', href: ROUTES.admin, Icon: LayoutDashboard, Section: HomeSection },
   { label: 'Adhérents', href: ROUTES.adminAdherents, Icon: Users, Section: MembersSection },
   { label: 'Inscriptions', href: ROUTES.adminInscriptions, Icon: IdCard, Section: RegistrationsSection },
   { label: 'Planning', href: ROUTES.adminPlanning, Icon: CalendarDays, Section: PlanningSection },
@@ -26,7 +28,7 @@ const MENU = [
 /** Espace du bureau. Non indexé, absent de la navigation. */
 export function AdminPage() {
   const { section } = useParams()
-  const page = MENU.find(({ href }) => href === `${ROUTES.admin}/${section}`)
+  const page = MENU.find(({ href }) => href === (section ? `${ROUTES.admin}/${section}` : ROUTES.admin))
   usePageMeta({ title: page ? `${page.label}, espace admin` : 'Espace admin', path: ROUTES.admin, noindex: true })
   const [session, setSession] = useState<Session>({ state: 'checking' })
 
@@ -57,7 +59,7 @@ export function AdminPage() {
       <AdminLogin notice={session.notice} onSignedIn={() => setSession({ state: 'connected' })} />
     )
   }
-  if (!page) return <Navigate to={ROUTES.adminAdherents} replace />
+  if (!page) return <Navigate to={ROUTES.admin} replace />
   return (
     <SpaceShell label="Espace admin" menu={MENU} identity="Bureau du club" onSignOut={leave}>
       <page.Section onExpired={close} />

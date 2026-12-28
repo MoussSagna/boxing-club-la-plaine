@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { SpaceButton } from '@/components/SpaceButton'
 import { StatusBadge } from '@/components/StatusBadge'
 import { useMembers } from '@/hooks/useMembers'
@@ -25,7 +26,11 @@ const FILTERS: { id: Filter; label: string; keep: (registration: Registration) =
 export function RegistrationsSection({ onExpired }: { onExpired: (notice: string) => void }) {
   const { members, pending, message, setMessage, load, execute } = useMembers(onExpired)
   const [season, setSeason] = useState(getCurrentSeason)
-  const [filter, setFilter] = useState<Filter>('all')
+  // Le tableau de bord ouvre la page sur les dossiers à traiter : `?filtre=licence`.
+  const [params] = useSearchParams()
+  const [filter, setFilter] = useState<Filter>(
+    () => FILTERS.find(({ id }) => id === params.get('filtre'))?.id ?? 'all',
+  )
   const [openId, setOpenId] = useState<string | null>(null)
 
   const files = (members ?? []).flatMap((member) => {

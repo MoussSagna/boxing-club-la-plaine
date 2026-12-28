@@ -128,10 +128,10 @@ describe('espace du bureau', () => {
     return page
   }
 
-  it('s’ouvre sur les adhérents, puis se referme', async () => {
+  it('s’ouvre sur le tableau de bord, puis se referme', async () => {
     const { user, getPath } = await signIn(process.env.ADMIN_PASSWORD!)
-    await screen.findByRole('heading', { name: 'Adhérents' })
-    expect(getPath()).toBe('/admin/adherents')
+    await screen.findByRole('heading', { name: 'Tableau de bord' })
+    expect(getPath()).toBe('/admin')
 
     await user.click(screen.getByRole('button', { name: 'Se déconnecter' }))
     await screen.findByLabelText('Mot de passe du bureau')
