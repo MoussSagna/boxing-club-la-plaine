@@ -10,11 +10,13 @@ const ROUTES = [
   '/api/account',
   '/api/password',
   '/api/space',
+  '/api/posts',
   '/api/admin/session',
   '/api/admin/documents',
   '/api/admin/file',
   '/api/admin/members',
   '/api/admin/planning',
+  '/api/admin/posts',
 ]
 
 /**

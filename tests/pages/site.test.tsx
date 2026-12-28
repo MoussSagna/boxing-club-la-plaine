@@ -109,11 +109,6 @@ it('le design system s’affiche, et rejoue ses animations', async () => {
   expect(errors).not.toHaveBeenCalled()
 })
 
-it('la page Actualités annonce qu’elle est en construction', async () => {
-  await visit('/actualites')
-  screen.getByText(/Page en construction/)
-})
-
 describe('navigation', () => {
   const nav = () => within(screen.getByRole('navigation', { name: 'Navigation principale' }))
 

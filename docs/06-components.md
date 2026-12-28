@@ -77,7 +77,7 @@ Le contenu répétitif doit vivre dans `src/data`.
 | ScheduleItem, TimelineItem | à faire (Sprints 6 et 4) | — |
 | Sections (Hero, etc.) | à faire (Sprint 3 et suivants) | `sections/` |
 
-Ajoutés hors liste initiale : `Section` (thème + espacement + container), `SectionHeader` (sur-titre + titre + introduction + actions), `Logo`, `PagePlaceholder` (temporaire).
+Ajoutés hors liste initiale : `Section` (thème + espacement + container), `SectionHeader` (sur-titre + titre + introduction + actions), `Logo`.
 
 Le détail des props est dans `04-design-system.md` ; la démonstration visuelle est sur `/design-system`.
 
@@ -167,7 +167,7 @@ Dossier `src/sections/coaches/`.
 
 Réutilisés : `Section`, `SectionEyebrow`, `SectionTitle`, `SectionHeader`, `Accent`, `Button`, `AppLink`, `ParallaxImage`, `MediaFrame`, `GrainOverlay`. Aucune dépendance ajoutée.
 
-`CoachCard` (prévu à l'origine) est remplacé par `CoachProfile`. `PagePlaceholder` n'est plus utilisé par `/coachs`.
+`CoachCard` (prévu à l'origine) est remplacé par `CoachProfile`.
 
 ## Sprint 7 — Page Cours
 

@@ -36,17 +36,7 @@ type Coach = {
 ```
 
 ## News
-```ts
-type NewsArticle = {
-  id: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  category: string;
-  image: string;
-  href: string;
-};
-```
+Les actualités ne sont pas dans le code : le bureau les écrit dans `/admin/actualites`. Type `Post` dans `src/types/index.ts`.
 
 ## Schedule
 ```ts

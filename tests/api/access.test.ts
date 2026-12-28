@@ -4,6 +4,7 @@ import * as documents from '../../api/admin/documents'
 import * as file from '../../api/admin/file'
 import * as members from '../../api/admin/members'
 import * as planning from '../../api/admin/planning'
+import * as posts from '../../api/admin/posts'
 import * as session from '../../api/admin/session'
 import * as password from '../../api/password'
 import * as space from '../../api/space'
@@ -21,6 +22,7 @@ const list = (path: string, module: Record<string, Handler>): Endpoint[] =>
 const OFFICE = [
   ...list('admin/members', members),
   ...list('admin/planning?from=2026-12-28&to=2027-01-03', planning),
+  ...list('admin/posts', posts),
   ...list('admin/documents', documents),
   ...list('admin/file?id=x', file),
 ]

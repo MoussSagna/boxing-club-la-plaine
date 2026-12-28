@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, IdCard, Users } from 'lucide-react'
+import { CalendarDays, FileText, IdCard, Newspaper, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { SpaceShell } from '@/components/SpaceShell'
@@ -9,6 +9,7 @@ import { AdminDashboard } from '@/sections/admin/AdminDashboard'
 import { AdminLogin } from '@/sections/admin/AdminLogin'
 import { MembersSection } from '@/sections/admin/members/MembersSection'
 import { PlanningSection } from '@/sections/admin/planning/PlanningSection'
+import { PostsSection } from '@/sections/admin/posts/PostsSection'
 import { RegistrationsSection } from '@/sections/admin/registrations/RegistrationsSection'
 
 type Session = { state: 'checking' } | { state: 'connected' } | { state: 'signed-out'; notice: string }
@@ -18,6 +19,7 @@ const MENU = [
   { label: 'Adhérents', href: ROUTES.adminAdherents, Icon: Users, Section: MembersSection },
   { label: 'Inscriptions', href: ROUTES.adminInscriptions, Icon: IdCard, Section: RegistrationsSection },
   { label: 'Planning', href: ROUTES.adminPlanning, Icon: CalendarDays, Section: PlanningSection },
+  { label: 'Actualités', href: ROUTES.adminActualites, Icon: Newspaper, Section: PostsSection },
   { label: 'Documents', href: ROUTES.adminDocuments, Icon: FileText, Section: AdminDashboard },
 ]
 

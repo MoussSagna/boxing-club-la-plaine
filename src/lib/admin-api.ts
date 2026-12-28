@@ -1,4 +1,5 @@
 import { request, sendJson } from '@/lib/api'
+import { toJpeg } from '@/lib/photo'
 import type {
   AddedCourse,
   Cancellation,
@@ -6,6 +7,7 @@ import type {
   Formula,
   MembersUpdate,
   PlanningChanges,
+  Post,
   Registration,
 } from '@/types'
 
@@ -59,3 +61,27 @@ export const addCourse = (period: Period, course: Omit<AddedCourse, 'id'>) =>
   request<PlanningChanges>(planning(period), sendJson('POST', course))
 export const deleteCourse = (period: Period, course: string) =>
   request<PlanningChanges>(planning(period, { course }), { method: 'DELETE' })
+
+export type PostInput = Pick<Post, 'title' | 'body' | 'published'> & {
+  /** Absent : nouvelle actualité. */
+  id: string | undefined
+  /** Nouvelle photo, telle que choisie. */
+  photo: File | null
+  removePhoto: boolean
+}
+
+export const getPosts = () => request<Post[]>('admin/posts')
+export async function savePost({ id, title, body, published, photo, removePhoto }: PostInput) {
+  const form = new FormData()
+  if (id) form.set('id', id)
+  form.set('title', title)
+  form.set('body', body)
+  form.set('published', String(published))
+  if (photo) form.set('photo', await toJpeg(photo), 'photo.jpg')
+  else if (removePhoto) form.set('removePhoto', 'true')
+  return request<Post[]>('admin/posts', { method: 'POST', body: form })
+}
+export const setPublished = (id: string, published: boolean) =>
+  request<Post[]>('admin/posts', sendJson('PATCH', { id, published }))
+export const deletePost = (id: string) =>
+  request<Post[]>(`admin/posts?id=${encodeURIComponent(id)}`, { method: 'DELETE' })

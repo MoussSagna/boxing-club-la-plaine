@@ -6,10 +6,11 @@ import type { ClubDocument } from '../../src/types/index.js'
 import { HttpError } from './http.js'
 
 /*
- * Stockage des documents : un espace Vercel Blob PRIVÉ.
+ * Stockage des fichiers : un espace Vercel Blob PRIVÉ.
  *   index.json              → la liste des documents, tant qu'aucune base n'est configurée (voir documents.ts) ;
  *   documents/<id>/<x>.pdf  → les fichiers, sous un nom unique à chaque dépôt ;
- *   dev/documents/…         → les fichiers déposés depuis un aperçu Vercel.
+ *   posts/<id>/<x>.jpg      → les photos des actualités ;
+ *   dev/…                   → les fichiers déposés depuis un aperçu Vercel.
  * Rien n'est lisible sans passer par les fonctions de `api/`.
  *
  * En développement (`npm run dev`), les mêmes données vont dans le dossier local `.data/`.
@@ -103,15 +104,25 @@ export async function updateIndex(change: (documents: ClubDocument[]) => ClubDoc
   }
 }
 
-export async function saveFile(id: string, content: Uint8Array<ArrayBuffer>): Promise<string> {
-  const pathname = `${isPreview() ? 'dev/' : ''}documents/${id}/${randomUUID()}.pdf`
+const KINDS = {
+  document: { folder: 'documents', extension: 'pdf', contentType: 'application/pdf' },
+  photo: { folder: 'posts', extension: 'jpg', contentType: 'image/jpeg' },
+}
+
+export async function saveFile(
+  id: string,
+  content: Uint8Array<ArrayBuffer>,
+  kind: keyof typeof KINDS = 'document',
+): Promise<string> {
+  const { folder, extension, contentType } = KINDS[kind]
+  const pathname = `${isPreview() ? 'dev/' : ''}${folder}/${id}/${randomUUID()}.${extension}`
   if (isLocal()) {
     await writeLocal(pathname, content)
   } else {
     await put(pathname, new Blob([content]), {
       ...getStore(),
       access: 'private',
-      contentType: 'application/pdf',
+      contentType,
     })
   }
   return pathname

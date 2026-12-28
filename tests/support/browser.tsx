@@ -20,9 +20,10 @@ const API = import.meta.glob<Module>(['../../api/**/*.ts', '!../../api/_lib/**']
 
 const PageFormData = globalThis.FormData
 
-/** Choisit un PDF dans un champ de fichier. */
+/** Choisit un fichier dans un champ : un PDF, ou une photo si le champ en attend une. */
 export async function chooseFile(user: UserEvent, input: HTMLElement, content: string) {
-  await user.upload(input, new File([content], 'document.pdf'))
+  const isPhoto = input.getAttribute('accept')?.includes('image/')
+  await user.upload(input, new File([content], isPhoto ? 'photo.jpg' : 'document.pdf', { type: isPhoto ? 'image/jpeg' : '' }))
   // jsdom ignore le fichier choisi ainsi : il croit le champ vide, et ne le met pas dans FormData.
   input.removeAttribute('required')
 }

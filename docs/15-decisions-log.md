@@ -827,3 +827,17 @@ Chaque décision doit contenir :
 **Décision :** l'adresse e-mail identifie un compte, qui pourra suivre plusieurs personnes (un parent et ses enfants).
 **Raison :** les cours 6/11 ans et 12/16 ans concernent des mineurs.
 **Statut :** à valider.
+
+---
+
+## 2026-12-28 — Actualités
+
+### Une seule page pour tous les articles
+**Décision :** `/actualites` affiche chaque article en entier, du plus récent au plus ancien.
+**Raison :** textes courts et peu nombreux ; une page par article pourra venir plus tard.
+**Statut :** à valider.
+
+### Absente du menu pour l'instant
+**Décision :** la page n'est ni dans le menu, ni dans le plan du site.
+**Raison :** l'onglet a été retiré à la demande du client ; il se remet dans `src/data/navigation.ts` et `public/sitemap.xml`.
+**Statut :** à confirmer par le client.
