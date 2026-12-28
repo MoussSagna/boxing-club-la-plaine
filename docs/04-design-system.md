@@ -440,6 +440,14 @@ Source unique : `src/data/contact.ts`.
 
 ---
 
+# Photos de boxe (2026-11-09, branche `feature/boxing-photos-integration`)
+- Hero de l'accueil : inchangé (photographie d'origine).
+- `ClubSpaceFrame` (photo, reveal, parallax ; sans légende depuis le 2026-12-28) est réutilisé hors de `/club` : accueil non concerné, `/club` (esprit), `/cours` (introduction).
+- Déclaration des photos : `src/data/photos.ts` (`responsivePhoto`, `BOXE_PHOTOS`).
+- `PhotoAside` (texte + photo verticale 4/5, 2026-12-28) : clôtures de `/club` et `/planning`, ouvertures de `/contact` et `/actualites`. `PlanningCallout` accepte une `photo` facultative.
+
+---
+
 # Espace admin (Sprint 11)
 Outil de travail : mêmes couleurs, Anton et Inter, filets noirs, sans radius ni ombre. Aucune animation.
 

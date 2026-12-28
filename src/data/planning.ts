@@ -1,4 +1,5 @@
 import { CTA_NAV, ROUTES } from '@/data/navigation'
+import { BOXE_PHOTOS } from '@/data/photos'
 import type { PlanningPageContent } from '@/types'
 
 /*
@@ -48,5 +49,6 @@ export const PLANNING_PAGE: PlanningPageContent = {
     text: 'Il ne reste plus qu’à pousser la porte.',
     primaryCta: CTA_NAV,
     secondaryCta: { label: 'Voir les cours', href: ROUTES.cours },
+    photo: { id: 'esquive', photo: BOXE_PHOTOS.dodge },
   },
 }

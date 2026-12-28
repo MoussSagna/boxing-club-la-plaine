@@ -128,17 +128,11 @@ export function CoachProfile({ coach, number, layout }: CoachProfileProps) {
           name={coach.name}
           className="col-span-4 md:col-span-8 lg:col-span-5 lg:row-start-1 lg:self-end"
         />
-        <figure className="col-span-3 flex flex-col gap-3 md:col-span-3 lg:col-span-3 lg:row-start-2">
+        <figure className="col-span-3 md:col-span-3 lg:col-span-3 lg:row-start-2">
           <CoachMedia coach={coach} photo={portrait} ratio="4/5" sizes="(min-width: 64rem) 25vw, 75vw" />
-          <figcaption data-coach-fade className="micro text-muted-foreground">
-            Portrait
-          </figcaption>
         </figure>
-        <figure className="col-span-4 flex flex-col gap-3 md:col-span-6 md:col-start-3 lg:col-span-6 lg:col-start-7 lg:row-span-3 lg:row-start-1">
+        <figure className="col-span-4 md:col-span-6 md:col-start-3 lg:col-span-6 lg:col-start-7 lg:row-span-3 lg:row-start-1">
           <CoachMedia coach={coach} photo={action} ratio="3/4" sizes={SIZES} />
-          <figcaption data-coach-fade className="micro text-muted-foreground">
-            En situation
-          </figcaption>
         </figure>
         <CoachDetails
           coach={coach}

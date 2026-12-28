@@ -4,6 +4,7 @@ import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { Accent, SectionTitle } from '@/components/SectionTitle'
 import { Button } from '@/components/ui/button'
 import { AppLink } from '@/components/ui/link'
+import { CLUB_PHOTOS } from '@/data/club'
 import {
   CONTACT,
   CONTACT_CITY_LINE,
@@ -12,7 +13,10 @@ import {
   PHONE_HREF,
 } from '@/data/contact'
 import { useRowReveal } from '@/hooks/useRowReveal'
+import { PhotoAside } from '@/sections/club/PhotoAside'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
+
+const CONTACT_FRAME = { id: 'salle', photo: CLUB_PHOTOS.bags }
 
 /** Une ligne de coordonnées : intitulé à gauche, valeur en grand, lien d'action à droite. */
 function ContactRow({
@@ -65,17 +69,21 @@ export function ContactDetails() {
 
   return (
     <Section spacing="none" className="pt-12 pb-20 lg:pt-20 lg:pb-32">
-      <div ref={ref} className="mb-10 flex flex-col gap-6 lg:mb-16 lg:gap-8">
-        <SectionEyebrow data-row-fade>Contact</SectionEyebrow>
-        <SectionTitle as="h1" size="xl">
-          <MaskedLine>Nous</MaskedLine>
-          <MaskedLine>
-            <Accent>trouver.</Accent>
-          </MaskedLine>
-        </SectionTitle>
-        <p data-row-fade className="label">
-          {CONTACT.clubName} — {CONTACT.category}
-        </p>
+      <div className="mb-10 lg:mb-16">
+        <PhotoAside frame={CONTACT_FRAME}>
+          <div ref={ref} className="flex flex-col gap-6 lg:gap-8">
+            <SectionEyebrow data-row-fade>Contact</SectionEyebrow>
+            <SectionTitle as="h1" size="xl">
+              <MaskedLine>Nous</MaskedLine>
+              <MaskedLine>
+                <Accent>trouver.</Accent>
+              </MaskedLine>
+            </SectionTitle>
+            <p data-row-fade className="label">
+              {CONTACT.clubName} — {CONTACT.category}
+            </p>
+          </div>
+        </PhotoAside>
       </div>
 
       <dl className="border-b border-border">

@@ -4,7 +4,10 @@ import { CLUB_FOUNDED, clubPhilosophy, historyEvents, historyIntro } from '@/dat
 import { CTA_NAV, ROUTES } from '@/data/navigation'
 import { PLANNING_PAGE } from '@/data/planning'
 import { SITE } from '@/data/site'
-import type { ClubPageContent, ClubPhoto } from '@/types'
+import { BOXE_PHOTOS, responsivePhoto } from '@/data/photos'
+import type { ClubPageContent } from '@/types'
+
+type Tail<T extends unknown[]> = T extends [unknown, ...infer R] ? R : never
 
 /*
  * Page /club — l'histoire, la salle, l'esprit du club.
@@ -21,21 +24,9 @@ const DIR = '/assets/images/club'
  * Ce sont des vues actuelles de la salle, pas des archives : ne jamais les associer à une date passée.
  * Seuls le format et les dimensions changent ; aucune retouche ajoutée.
  */
-function photo(name: string, widths: number[], height: number, alt: string, focalPoint?: ClubPhoto['focalPoint']): ClubPhoto {
-  const largest = widths.at(-1) ?? 0
-  const list = (ext: string) => widths.map((w) => `${DIR}/${name}-${w}.${ext} ${w}w`).join(', ')
-  return {
-    src: `${DIR}/${name}-${largest}.jpg`,
-    srcSet: list('jpg'),
-    sources: [{ type: 'image/avif', srcSet: list('avif') }],
-    width: largest,
-    height,
-    alt,
-    focalPoint,
-  }
-}
+const photo = (...args: Tail<Parameters<typeof responsivePhoto>>) => responsivePhoto(DIR, ...args)
 
-const PHOTOS = {
+export const CLUB_PHOTOS = {
   ring: photo(
     'salle-ring',
     [720, 1086],
@@ -67,7 +58,7 @@ export const CLUB_PAGE: ClubPageContent = {
     founded: CLUB_FOUNDED,
     // À VALIDER — libellé repris de la timeline officielle.
     foundedLabel: historyEvents[0]?.title ?? '',
-    photo: PHOTOS.ring,
+    photo: CLUB_PHOTOS.ring,
   },
 
   story: {
@@ -87,8 +78,8 @@ export const CLUB_PAGE: ClubPageContent = {
     // La salle compte deux rings.
     title: { lines: ['Les rings.', 'Les sacs.'], accent: 'Le sol rouge.' },
     frames: [
-      { id: 'rings', caption: 'Les rings', photo: PHOTOS.ringCorner },
-      { id: 'sacs', caption: 'Les sacs de frappe', photo: PHOTOS.bags },
+      { id: 'rings', photo: CLUB_PHOTOS.ringCorner },
+      { id: 'sacs', photo: CLUB_PHOTOS.bags },
     ],
   },
 
@@ -97,6 +88,8 @@ export const CLUB_PAGE: ClubPageContent = {
     // Composition demandée par le client, tirée de la phrase officielle.
     title: { lead: 'Les débutants', connector: 'avec les', accent: 'compétiteurs.' },
     philosophy: clubPhilosophy,
+    // Photographie d'un soir d'assauts : l'entraîneur et le boxeur, le groupe autour.
+    photo: { id: 'au-bord-du-ring', photo: BOXE_PHOTOS.corner },
   },
 
   // Témoignages de membres : à renseigner quand le club les aura recueillis.
@@ -132,5 +125,6 @@ export const CLUB_PAGE: ClubPageContent = {
     text: PLANNING_PAGE.outro.text,
     primaryCta: CTA_NAV,
     secondaryCta: { label: 'Nous trouver', href: ROUTES.contact },
+    photo: { id: 'accolade', photo: BOXE_PHOTOS.hug },
   },
 }

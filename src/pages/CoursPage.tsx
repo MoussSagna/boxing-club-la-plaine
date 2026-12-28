@@ -8,7 +8,7 @@ import { CoursesOutro } from '@/sections/courses/CoursesOutro'
 import { CoursesProfiles } from '@/sections/courses/CoursesProfiles'
 import { CoursesSpotlight } from '@/sections/courses/CoursesSpotlight'
 
-/** Page Cours : ce qu'on travaille, avec qui, et pour quel profil. Page typographique, sans image. */
+/** Page Cours : ce qu'on travaille, avec qui, et pour quel profil. Deux photographies sous l'introduction. */
 export function CoursPage() {
   usePageMeta({
     title: 'Les cours',

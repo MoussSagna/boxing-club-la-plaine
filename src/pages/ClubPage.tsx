@@ -39,6 +39,7 @@ export function ClubPage() {
         text={outro.text}
         primaryCta={outro.primaryCta}
         secondaryCta={outro.secondaryCta}
+        photo={outro.photo}
       />
     </>
   )

@@ -54,6 +54,7 @@ export function PlanningPage() {
         text={outro.text}
         primaryCta={outro.primaryCta}
         secondaryCta={outro.secondaryCta}
+        photo={outro.photo}
       />
     </>
   )

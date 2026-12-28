@@ -261,6 +261,17 @@ Status: COMPLETED (2026-10-05) — en local, en attente de validation
 
 ---
 
+## Sprint Photos de boxe
+Status: EN COURS (2026-11-09) — branche `feature/boxing-photos-integration`, non commitée
+
+- [x] hero de l'accueil : photo 05 essayée puis retirée ; photographie d'origine conservée
+- [x] 4 autres photos : accueil (histoire), club (esprit), cours (introduction)
+- [x] 2026-12-28 : 6 photos de plus, réparties sur l'accueil, le club, le planning, l'inscription et les actualités ; photo de la salle sur le contact
+- [x] AVIF + JPEG, 3 largeurs, lazy loading sous la ligne de flottaison
+- [x] lint OK, build OK, console propre, tests Vitest OK (2026-12-28)
+
+---
+
 ## Sprint 11 — Espace admin des documents
 Status: EN COURS (2026-12-27) — codé et vérifié en local ; reste la mise en service sur Vercel
 

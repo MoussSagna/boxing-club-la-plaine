@@ -227,5 +227,5 @@ Règle ajoutée : un élément qui contient un lien ne doit pas être révélé 
 ## Page Club (2026-11-09)
 - Ouverture, histoire, esprit, renvois, clôture : `useRowReveal` (filets gris et amorces rouges qui se tracent, lignes de titre masquées, texte en fondu). Chaque date se révèle à son entrée dans l'écran.
 - Photo d'ouverture : `ImageReveal` (rideau vertical + dézoom).
-- La salle : `ClubSpaceFrame` — rideau vertical sur l'image (1,2s), trait rouge de la légende, légende en fondu ; puis `ParallaxImage` (3 %).
+- La salle : `ClubSpaceFrame` — rideau vertical sur l'image (1,2s), puis `ParallaxImage` (3 %).
 - Ni scroll-jacking, ni épinglage, ni animation permanente. Reduced motion : fondus de 0,3s, images fixes.

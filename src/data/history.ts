@@ -1,4 +1,5 @@
 import { ROUTES } from '@/data/navigation'
+import { BOXE_PHOTOS } from '@/data/photos'
 import type { ClubHistoryContent, HistoryEvent } from '@/types'
 
 /*
@@ -44,6 +45,11 @@ export const CLUB_HISTORY: ClubHistoryContent = {
   events: historyEvents,
   philosophy: clubPhilosophy,
   action: { label: 'Découvrir l’histoire', href: ROUTES.club },
-  // TODO : photographie d'archive ou du club. Tant qu'elle manque, `media` reste absent :
-  // la section fonctionne sans, et ne réutilise pas la photographie du hero.
+  // Photographie actuelle du club (« photo-de-boxe/01 »), pas une archive : elle montre l'identité
+  // du club aujourd'hui (maillot « BC La Plaine »). Sans `media`, la section fonctionne sans image.
+  media: {
+    ...BOXE_PHOTOS.ring,
+    sizes: '(min-width: 64rem) 30vw, (min-width: 48rem) 36vw, 75vw',
+    treatment: 'none',
+  },
 }

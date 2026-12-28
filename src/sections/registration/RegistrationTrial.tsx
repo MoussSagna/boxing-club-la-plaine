@@ -4,13 +4,16 @@ import { SectionTitle } from '@/components/SectionTitle'
 import { Button } from '@/components/ui/button'
 import { AppLink } from '@/components/ui/link'
 import { TRIAL_FORM_ID } from '@/data/documents'
+import { BOXE_PHOTOS } from '@/data/photos'
 import { REGISTRATION } from '@/data/registration'
 import { useRowReveal } from '@/hooks/useRowReveal'
+import { ClubSpaceFrame } from '@/sections/club/ClubSpaceFrame'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import { BigEmail, WRAPPING_BUTTON } from '@/sections/registration/shared'
 import type { PublicDocument } from '@/types'
 
 const TITLE_ID = 'essai-titre'
+const TRIAL_FRAME = { id: 'boxeuse', photo: BOXE_PHOTOS.boxer }
 
 /**
  * Cours d'essai, séparé de l'inscription : formulaire à télécharger, e-mail au club, puis une
@@ -39,6 +42,12 @@ export function RegistrationTrial({ documents }: { documents: PublicDocument[] }
               </li>
             ))}
           </ol>
+          <ClubSpaceFrame
+            frame={TRIAL_FRAME}
+            ratio="4/5"
+            sizes="(min-width: 64rem) 36vw, (min-width: 48rem) 60vw, 75vw"
+            className="mt-6 w-3/4"
+          />
         </div>
 
         <div className="col-span-4 flex flex-col gap-8 md:col-span-7 md:col-start-2 lg:col-span-5 lg:col-start-8 lg:pt-14">

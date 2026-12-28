@@ -2,12 +2,13 @@ import { Section } from '@/components/Section'
 import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { Accent, SectionTitle } from '@/components/SectionTitle'
 import { useRowReveal } from '@/hooks/useRowReveal'
+import { ClubSpaceFrame } from '@/sections/club/ClubSpaceFrame'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import type { CoursesPageContent } from '@/types'
 
 const TITLE_ID = 'cours-introduction'
 
-/** « Pas une seule façon de boxer » : titre à gauche, texte en retrait à droite. */
+/** « Pas une seule façon de boxer » : titre à gauche, texte en retrait à droite, puis la pratique en photographies. */
 export function CoursesIntro({ content }: { content: CoursesPageContent['intro'] }) {
   const ref = useRowReveal<HTMLDivElement>()
 
@@ -36,6 +37,21 @@ export function CoursesIntro({ content }: { content: CoursesPageContent['intro']
             </p>
           ))}
         </div>
+
+        {/* Deux photographies décalées : la technique à gauche, l'assaut à droite, plus bas. */}
+        {content.photos?.map((frame, index) => (
+          <ClubSpaceFrame
+            key={frame.id}
+            frame={frame}
+            ratio={index % 2 === 0 ? '3/4' : '4/5'}
+            sizes="(min-width: 64rem) 42vw, (min-width: 48rem) 50vw, 100vw"
+            className={
+              index % 2 === 0
+                ? 'col-span-4 mt-6 md:col-span-4 lg:col-span-5 lg:mt-12'
+                : 'col-span-4 md:col-span-4 md:mt-24 lg:col-span-6 lg:col-start-7 lg:mt-40'
+            }
+          />
+        ))}
       </div>
     </Section>
   )

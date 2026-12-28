@@ -4,10 +4,14 @@ import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { Accent, SectionTitle } from '@/components/SectionTitle'
 import { Button } from '@/components/ui/button'
 import { usePosts } from '@/hooks/usePosts'
+import { BOXE_PHOTOS } from '@/data/photos'
 import { useRowReveal } from '@/hooks/useRowReveal'
 import { formatDay } from '@/lib/calendar'
+import { PhotoAside } from '@/sections/club/PhotoAside'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import type { Post } from '@/types'
+
+const NEWS_FRAME = { id: 'maillot', photo: BOXE_PHOTOS.jersey }
 
 function NewsArticle({ post }: { post: Post }) {
   const titleId = `actualite-${post.id}`
@@ -47,13 +51,17 @@ export function NewsList() {
 
   return (
     <Section spacing="none" className="min-h-[70svh] pt-12 pb-20 lg:pt-20 lg:pb-32">
-      <div ref={ref} className="mb-10 flex flex-col gap-6 lg:mb-16 lg:gap-8">
-        <SectionEyebrow data-row-fade>La vie du club</SectionEyebrow>
-        <SectionTitle as="h1" size="xl">
-          <MaskedLine>
-            <Accent>Actualités</Accent>
-          </MaskedLine>
-        </SectionTitle>
+      <div className="mb-10 lg:mb-16">
+        <PhotoAside frame={NEWS_FRAME}>
+          <div ref={ref} className="flex flex-col gap-6 lg:gap-8">
+            <SectionEyebrow data-row-fade>La vie du club</SectionEyebrow>
+            <SectionTitle as="h1" size="xl">
+              <MaskedLine>
+                <Accent>Actualités</Accent>
+              </MaskedLine>
+            </SectionTitle>
+          </div>
+        </PhotoAside>
       </div>
 
       {posts && posts.length > 0 ? (

@@ -762,6 +762,43 @@ Chaque décision doit contenir :
 
 ---
 
+## 2026-11-09 — Sprint Photos de boxe : décisions (branche `feature/boxing-photos-integration`)
+
+### Hero de l'accueil inchangé
+**Décision :** la « photo 05 » a été essayée dans le hero, puis retirée à la demande du client : le hero garde sa photographie d'origine, son cadrage et son voile `strong`. Les fichiers générés pour l'essai et le voile `lowkey` ont été supprimés ; l'original reste dans `sources/photo-de-boxe/05.jpg`.
+**Statut :** validé par le client.
+
+### Autres photographies intégrées
+| Photo | Fichier servi | Emplacement |
+|---|---|---|
+| 01 — montée sur le ring | `boxe/boxe-ring` | Accueil, zone média de la section Histoire (prévue au Sprint 4) |
+| 10 — au bord du ring | `boxe/boxe-coin` | `/club`, « L'esprit du club », légende « Au bord du ring » |
+| 03 — pattes d'ours | `boxe/boxe-technique` | `/cours`, introduction, légende « Technique » |
+| 07 — échange en assaut | `boxe/boxe-assaut` | `/cours`, introduction, légende « Assauts » |
+
+**Non utilisées :** 02, 04, 05 (essayée dans le hero, retirée), 06, 08, 09, 11.
+**Raison :** la qualité plutôt que la quantité ; ces photos viennent d'une soirée d'assauts dans une autre salle : elles ne vont donc pas dans « La salle » du club.
+**Statut :** à valider.
+
+### Page Cours avec photographies
+**Décision :** la page n'est plus entièrement typographique (décision du Sprint 7) : deux photos sous l'introduction.
+**Raison :** brief du client (« montrer la pratique, les entraînements et les assauts »).
+**Statut :** à valider.
+
+### Coachs non modifiés
+**Décision :** aucune photo ajoutée sur `/coachs`.
+**Raison :** l'entraîneur des photos 03, 08 et 10 ressemble à Jean-Paul Guinvanna, mais son identité n'est pas confirmée. Les personnes ne sont nommées nulle part.
+**Statut :** à confirmer par le club.
+
+### Crédit photographique
+Plusieurs photos portent le filigrane « M7S Production ». Le filigrane n'est ni retiré ni masqué volontairement ; certains cadrages le coupent. Un crédit dans le pied de page ou les mentions légales reste à décider.
+**Statut :** à décider.
+
+### Pas de tests Vitest
+Le projet ne contient ni Vitest ni script `test` : aucun test n'a été lancé, aucune dépendance ajoutée.
+
+---
+
 ## 2026-12-27 — Sprint 11 : espace admin
 
 ### Vercel Blob privé plutôt que Supabase
@@ -881,3 +918,18 @@ Chaque décision doit contenir :
 **Raison :** demande du client, certains adhérents règlent en plusieurs fois.
 **Impact :** un dossier n'est « Complet » que lorsque le reste à payer est nul. Migration `0006_payments.sql`, à appliquer avant la mise en ligne.
 **Statut :** à valider.
+
+---
+
+## 2026-12-28 — Photos sur tout le site
+
+### Photographies ajoutées
+**Décision :** 02 (clôture de `/club`), 04 (cours d'essai, `/inscription`), 05 (ouverture de `/actualites`), 06 (clôture de `/planning`), 08 et 09 (clôture de l'accueil) ; la photo des sacs de la salle ouvre `/contact`.
+**Raison :** demande du client (« des photos un peu partout »). Remplace la liste « Non utilisées » du 2026-11-09.
+**Impact :** 11 reste écartée (un enfant y est reconnaissable). `/coachs`, le hero de l'accueil et « La salle » restent inchangés.
+**Statut :** à valider ; accord des personnes reconnaissables et crédit « M7S Production » à confirmer.
+
+### Photos sans légende
+**Décision :** les légendes et numéros sous les photos sont retirés ; le texte alternatif reste.
+**Raison :** demande du client.
+**Statut :** appliqué.

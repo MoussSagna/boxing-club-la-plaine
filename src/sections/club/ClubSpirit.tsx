@@ -2,6 +2,8 @@ import { Section } from '@/components/Section'
 import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { Accent } from '@/components/SectionTitle'
 import { useRowReveal } from '@/hooks/useRowReveal'
+import { cn } from '@/lib/utils'
+import { ClubSpaceFrame } from '@/sections/club/ClubSpaceFrame'
 import { HistoryPhilosophy } from '@/sections/club-history/HistoryPhilosophy'
 import { MaskedLine } from '@/sections/courses/MaskedLines'
 import type { ClubPageContent } from '@/types'
@@ -14,7 +16,8 @@ const TITLE_ID = 'club-esprit'
  *   ᴬᵛᴱᶜ COMPÉTITEURS.
  *   ᴸᴱˢ
  * Les mots de liaison en petit et empilés, comme dans le titre de l'accueil ; seul le dernier
- * mot est rouge. Puis la phrase officielle, décalée à droite. Lu d'une traite par les lecteurs d'écran.
+ * mot est rouge. Puis la phrase officielle, décalée à droite, et une photographie à sa gauche.
+ * Lu d'une traite par les lecteurs d'écran.
  */
 export function ClubSpirit({ content }: { content: ClubPageContent['spirit'] }) {
   const ref = useRowReveal<HTMLDivElement>()
@@ -46,7 +49,12 @@ export function ClubSpirit({ content }: { content: ClubPageContent['spirit'] }) 
           </MaskedLine>
         </h2>
 
-        <div className="relative col-span-4 pt-6 md:col-span-6 md:col-start-3 lg:col-span-7 lg:col-start-6 lg:pt-8">
+        <div
+          className={cn(
+            'relative col-span-4 pt-6 md:row-start-3 lg:col-span-7 lg:col-start-6 lg:row-start-3 lg:pt-8',
+            content.photo ? 'md:col-span-5 md:col-start-4' : 'md:col-span-6 md:col-start-3',
+          )}
+        >
           <span
             aria-hidden="true"
             data-row-rule
@@ -61,6 +69,16 @@ export function ClubSpirit({ content }: { content: ClubPageContent['spirit'] }) 
             <HistoryPhilosophy philosophy={content.philosophy} />
           </div>
         </div>
+
+        {/* Photographie à gauche de la phrase (desktop, tablet), sous la phrase en mobile. */}
+        {content.photo && (
+          <ClubSpaceFrame
+            frame={content.photo}
+            ratio="4/5"
+            sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 36vw, 75vw"
+            className="col-span-3 md:col-span-3 md:col-start-1 md:row-start-3 lg:col-span-4 lg:col-start-1 lg:row-start-3"
+          />
+        )}
       </div>
     </Section>
   )

@@ -145,6 +145,10 @@ export type ClubHistoryContent = {
   /** Photographie d'archive ou du club. Absente : la section s'en passe. */
   media?: {
     src: string
+    srcSet?: string
+    sizes?: string
+    /** Formats modernes (AVIF). */
+    sources?: { type: string; srcSet: string }[]
     alt: string
     width?: number
     height?: number
@@ -231,6 +235,8 @@ export type CoursesPageContent = {
     eyebrow: string
     title: { lines: string[]; accent: string }
     text: string[]
+    /** Photographies facultatives sous le texte (pratique réelle au club). */
+    photos?: ClubFrame[]
   }
   approaches: {
     eyebrow: string
@@ -296,6 +302,8 @@ export type PlanningPageContent = {
     text: string
     primaryCta: NavItem
     secondaryCta: NavItem
+    /** Photographie facultative, à droite du texte. */
+    photo?: ClubFrame
   }
 }
 
@@ -469,8 +477,6 @@ export type ClubPhoto = {
 /** Une image de la séquence « La salle ». */
 export type ClubFrame = {
   id: string
-  /** Légende courte : ce que montre la photographie. */
-  caption: string
   photo: ClubPhoto
 }
 
@@ -519,6 +525,8 @@ export type ClubPageContent = {
     /** Composition typographique : ligne, mots de liaison en petit, ligne accentuée. */
     title: { lead: string; connector: string; accent: string }
     philosophy: ClubHistoryContent['philosophy']
+    /** Photographie facultative, posée à gauche de la phrase. */
+    photo?: ClubFrame
   }
   testimonials: {
     eyebrow: string
@@ -536,6 +544,8 @@ export type ClubPageContent = {
     text: string
     primaryCta: NavItem
     secondaryCta: NavItem
+    /** Photographie facultative, à droite du texte. */
+    photo?: ClubFrame
   }
 }
 

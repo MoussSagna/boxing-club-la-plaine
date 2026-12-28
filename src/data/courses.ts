@@ -1,4 +1,5 @@
 import { ROUTES } from '@/data/navigation'
+import { BOXE_PHOTOS } from '@/data/photos'
 import type { CoursesPageContent } from '@/types'
 
 /*
@@ -26,6 +27,10 @@ export const COURSES_PAGE: CoursesPageContent = {
     text: [
       'Chaque coach apporte sa méthode, son expérience et son énergie.',
       'Technique, condition physique, cardio, préparation, assauts : les séances se complètent pour construire un boxeur plus complet.',
+    ],
+    photos: [
+      { id: 'technique', photo: BOXE_PHOTOS.technique },
+      { id: 'assauts', photo: BOXE_PHOTOS.assaut },
     ],
   },
 

@@ -49,7 +49,6 @@ export function ClubSpace({ content }: { content: ClubPageContent['space'] }) {
             <ClubSpaceFrame
               key={frame.id}
               frame={frame}
-              number={String(index + 1).padStart(2, '0')}
               ratio={layout.ratio}
               sizes={SIZES}
               className={layout.className}
