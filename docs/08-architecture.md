@@ -83,11 +83,13 @@ src/data/documents.ts liste de départ, partagée par le site et par api/
 ## Admin Adhérents (/admin/adherents)
 - **API :** `api/admin/members.ts` (liste, ajout, modification, suppression, nouveau lien d'accès). Le jeton d'un lien n'est renvoyé qu'à sa création.
 - **Adresse e-mail :** elle désigne le compte. Deux personnes avec la même adresse partagent un compte ; changer l'adresse d'une personne seule corrige son compte, sinon la personne passe sur un autre compte.
-- **Statut :** « Actif » quand la licence est validée et le virement reçu pour la saison (`src/lib/members.ts`).
+- **Statut :** « Actif » quand la licence est validée et la cotisation entièrement réglée pour la saison (`src/lib/members.ts`).
 - **Documents :** déplacés de `/admin` à `/admin/documents`, dans le même cadre (`SpaceShell`).
 
 ## Admin Inscriptions (/admin/inscriptions)
-- Numéro et validation de la licence, montant et date du virement, pour la saison choisie. Le bureau coche le virement à la main ; aucun paiement en ligne.
+- Numéro et validation de la licence, montant de la cotisation et versements reçus, pour la saison choisie. Le bureau note les versements à la main ; aucun paiement en ligne.
+- **Versements :** table `payments`, un ou plusieurs par inscription. Le reste à payer n'est pas enregistré : `getBalance` (`src/lib/members.ts`) le calcule. Le total versé ne peut pas dépasser la cotisation.
+- `registrations.paid_on` ne sert plus ; la colonne est à supprimer dans une migration ultérieure.
 - Même fonction que la page Adhérents (`PUT /api/admin/members`), même liste (`src/hooks/useMembers.ts`).
 
 ## Admin Planning (/admin/planning)

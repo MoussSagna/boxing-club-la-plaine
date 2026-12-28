@@ -29,7 +29,7 @@ describe('ajout', () => {
         email: PERSON.email,
         access: 'pending',
         registrations: [
-          { season: SEASON, formula: 'bea', amountCents: 36_000, licenceValidated: false, paidOn: null },
+          { season: SEASON, formula: 'bea', amountCents: 36_000, licenceValidated: false, payments: [] },
         ],
       },
     ])
@@ -82,9 +82,9 @@ describe('modification', () => {
     expect(space.members).toMatchObject([{ firstName: 'Camille' }])
   })
 
-  it('garde la licence, le montant et le règlement quand la formule change', async () => {
+  it('garde la licence, le montant et les versements quand la formule change', async () => {
     const { id } = await createMember(admin)
-    const file = { licenceNumber: 'A1', licenceValidated: true, amountCents: 30_000, paidOn: '2026-09-15' }
+    const file = { licenceNumber: 'A1', licenceValidated: true, amountCents: 30_000, payments: [{ amountCents: 10_000, paidOn: '2026-09-15' }] }
     await save({ id, season: SEASON, ...file })
     await update({ ...PERSON, id, formula: 'ba' })
     expect((await readMembers())[0]?.registrations).toEqual([{ season: SEASON, formula: 'ba', ...file }])
@@ -92,7 +92,12 @@ describe('modification', () => {
 })
 
 describe('licence et paiement', () => {
-  const FILE = { season: SEASON, licenceNumber: ' 12345 ', licenceValidated: true, amountCents: 36_000, paidOn: '2026-09-15' }
+  const PAYMENTS = [
+    { amountCents: 12_000, paidOn: '2026-09-15' },
+    { amountCents: 24_000, paidOn: '2026-10-15' },
+  ]
+  const FILE = { season: SEASON, licenceNumber: ' 12345 ', licenceValidated: true, amountCents: 36_000, payments: PAYMENTS }
+  const pay = (change: object) => ({ payments: [{ ...PAYMENTS[0], ...change }] })
 
   it('s’enregistrent et s’affichent dans l’espace de l’adhérent', async () => {
     const { id, cookie } = await createConnectedMember(admin)
@@ -104,12 +109,26 @@ describe('licence et paiement', () => {
   it('peuvent être annulés', async () => {
     const { id } = await createMember(admin)
     await save({ id, ...FILE })
-    await save({ id, ...FILE, licenceNumber: '', licenceValidated: false, paidOn: null })
+    await save({ id, ...FILE, licenceNumber: '', licenceValidated: false, payments: [] })
     expect((await readMembers())[0]?.registrations[0]).toMatchObject({
       licenceNumber: null,
       licenceValidated: false,
-      paidOn: null,
+      payments: [],
     })
+  })
+
+  it('range les versements par date et accepte un montant pas encore connu', async () => {
+    const { id } = await createMember(admin)
+    await save({ id, ...FILE, amountCents: null, payments: PAYMENTS.toReversed() })
+    expect((await readMembers())[0]?.registrations[0]).toMatchObject({ amountCents: null, payments: PAYMENTS })
+  })
+
+  it('disparaissent avec la personne', async () => {
+    const { id } = await createMember(admin)
+    await save({ id, ...FILE })
+    expect(await sql('select * from payments')).toHaveLength(2)
+    await remove(id)
+    expect(await sql('select * from payments')).toEqual([])
   })
 
   it('ne concernent que la personne et la saison choisies', async () => {
@@ -118,7 +137,7 @@ describe('licence et paiement', () => {
     await update({ ...PERSON, id, season: '2025-2026' })
     await save({ id, ...FILE })
     const paid = (await readMembers()).flatMap(({ firstName, registrations }) =>
-      registrations.filter(({ paidOn }) => paidOn).map(({ season }) => [firstName, season]),
+      registrations.filter(({ payments }) => payments.length).map(({ season }) => [firstName, season]),
     )
     expect(paid).toEqual([['Camille', SEASON]])
   })
@@ -128,14 +147,20 @@ describe('licence et paiement', () => {
     { amountCents: 10.5 },
     { amountCents: 1_000_001 },
     { amountCents: '360' },
-    { paidOn: '2099-01-01' },
-    { paidOn: '2026-02-31' },
+    { amountCents: 35_999 },
+    { payments: undefined },
+    { payments: [null] },
+    pay({ amountCents: 0 }),
+    pay({ amountCents: 10.5 }),
+    pay({ amountCents: '120' }),
+    pay({ paidOn: '2099-01-01' }),
+    pay({ paidOn: '2026-02-31' }),
     { licenceValidated: 'oui' },
     { licenceNumber: 'x'.repeat(41) },
   ])('refuse %j', async (wrong) => {
     const { id } = await createMember(admin)
     expect((await save({ id, ...FILE, ...wrong })).status).toBe(400)
-    expect((await readMembers())[0]?.registrations[0]?.paidOn).toBeNull()
+    expect((await readMembers())[0]?.registrations[0]?.payments).toEqual([])
   })
 
   it('signale une inscription qui n’existe pas', async () => {

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { SpaceButton } from '@/components/SpaceButton'
 import type { RegistrationInput } from '@/lib/admin-api'
-import { FORMULAS, getClubNow } from '@/lib/calendar'
+import { FORMULAS } from '@/lib/calendar'
+import { toCents, toInput, toRow } from '@/lib/payment-rows'
 import { cn } from '@/lib/utils'
 import { Field } from '@/sections/admin/fields'
+import { PaymentsField } from '@/sections/admin/registrations/PaymentsField'
 import { CONTROL } from '@/sections/connexion/fields'
 import type { AdminMember, Registration } from '@/types'
 
@@ -21,8 +23,8 @@ type RegistrationFormProps = {
 
 export function RegistrationForm({ member, registration, pending, onSubmit, onCancel }: RegistrationFormProps) {
   const ref = useRef<HTMLFormElement>(null)
-  const [paid, setPaid] = useState(registration.paidOn !== null)
-  const { day: today } = getClubNow()
+  const [amount, setAmount] = useState(() => toInput(registration.amountCents))
+  const [payments, setPayments] = useState(() => registration.payments.map(toRow))
 
   useEffect(() => {
     ref.current?.scrollIntoView({ block: 'nearest' })
@@ -32,13 +34,12 @@ export function RegistrationForm({ member, registration, pending, onSubmit, onCa
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const amount = String(form.get('amount') ?? '')
     onSubmit({
       season: registration.season,
       licenceNumber: String(form.get('licenceNumber') ?? ''),
       licenceValidated: form.has('licenceValidated'),
-      amountCents: amount === '' ? null : Math.round(Number(amount) * 100),
-      paidOn: paid ? String(form.get('paidOn')) : null,
+      amountCents: amount === '' ? null : toCents(amount),
+      payments: payments.map((payment) => ({ amountCents: toCents(payment.amount), paidOn: payment.paidOn })),
     })
   }
 
@@ -78,33 +79,18 @@ export function RegistrationForm({ member, registration, pending, onSubmit, onCa
       </label>
       <Field label="Montant de la cotisation (€)">
         <input
-          name="amount"
           type="number"
           min={0}
           max={10_000}
           step={0.01}
           inputMode="decimal"
           placeholder="À préciser"
-          defaultValue={registration.amountCents === null ? '' : registration.amountCents / 100}
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
           className={INPUT}
         />
       </Field>
-      <label className={CHECK}>
-        <input type="checkbox" checked={paid} onChange={(event) => setPaid(event.target.checked)} className={BOX} />
-        Virement reçu
-      </label>
-      {paid && (
-        <Field label="Date du virement">
-          <input
-            name="paidOn"
-            type="date"
-            required
-            max={today}
-            defaultValue={registration.paidOn ?? today}
-            className={INPUT}
-          />
-        </Field>
-      )}
+      <PaymentsField amountCents={amount === '' ? null : toCents(amount)} rows={payments} onChange={setPayments} />
       <p className="text-sm text-muted-foreground">L’adhérent voit ces informations dans son espace.</p>
       <div className="flex flex-wrap gap-3">
         <SpaceButton type="submit" disabled={pending}>

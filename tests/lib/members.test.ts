@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { getSeasonYear, getStatus } from '@/lib/documents'
-import { getFormulas, getMemberStatus } from '@/lib/members'
+import { getBalance, getFormulas, getMemberStatus } from '@/lib/members'
 import type { ClubDocument, Member, Registration } from '@/types'
 
 const SEASON = '2026-2027'
+
+const PAID = { amountCents: 36_000, paidOn: '2026-09-15' }
 
 const createMember = (registration?: Partial<Registration>): Member => ({
   id: 'camille',
@@ -17,7 +19,7 @@ const createMember = (registration?: Partial<Registration>): Member => ({
           licenceNumber: null,
           licenceValidated: false,
           amountCents: 36_000,
-          paidOn: null,
+          payments: [],
           ...registration,
         },
       ]
@@ -27,14 +29,26 @@ const createMember = (registration?: Partial<Registration>): Member => ({
 describe('statut d’un adhérent', () => {
   it.each([
     ['unregistered', undefined],
-    ['unregistered', { season: '2025-2026', licenceValidated: true, paidOn: '2025-09-01' }],
+    ['unregistered', { season: '2025-2026', licenceValidated: true, payments: [PAID] }],
     ['waiting', {}],
     ['waiting', { licenceValidated: true }],
-    ['waiting', { paidOn: '2026-09-15' }],
-    ['complete', { licenceValidated: true, paidOn: '2026-09-15' }],
+    ['waiting', { payments: [PAID] }],
+    ['waiting', { licenceValidated: true, payments: [{ ...PAID, amountCents: 35_999 }] }],
+    ['complete', { licenceValidated: true, payments: [PAID] }],
   ])('%s pour %j', (status, registration) => {
     expect(getMemberStatus(createMember(registration), SEASON)).toBe(status)
   })
+})
+
+it.each([
+  [36_000, [], { paid: 0, remaining: 36_000, settled: false }],
+  [36_000, [10_000, 5_050], { paid: 15_050, remaining: 20_950, settled: false }],
+  [36_000, [10_000, 26_000], { paid: 36_000, remaining: 0, settled: true }],
+  [0, [], { paid: 0, remaining: 0, settled: true }],
+  [null, [10_000], { paid: 10_000, remaining: null, settled: false }],
+])('déduit les versements d’une cotisation de %j : %j', (amountCents, amounts, balance) => {
+  const payments = amounts.map((amount) => ({ amountCents: amount, paidOn: '2026-09-15' }))
+  expect(getBalance({ amountCents, payments })).toEqual(balance)
 })
 
 it('réunit les formules de la saison pour toute la famille', () => {

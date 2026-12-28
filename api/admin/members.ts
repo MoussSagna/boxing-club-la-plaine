@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg'
-import type { AdminMember, Formula, MembersUpdate } from '../../src/types/index.js'
+import type { AdminMember, Formula, MembersUpdate, Payment } from '../../src/types/index.js'
 import { createAccessLink, requireDatabase } from '../_lib/accounts.js'
 import { getToday, readDay } from '../_lib/day.js'
 import { getPool, transaction } from '../_lib/db.js'
@@ -100,7 +100,7 @@ const deleteEmptyAccount = (db: Database, accountId: string) =>
     accountId,
   ])
 
-/** Une inscription existante garde sa licence, son montant et son règlement. */
+/** Une inscription existante garde sa licence, son montant et ses versements. */
 const register = (db: Database, memberId: string, season: string, formula: Formula) =>
   db.query(
     `insert into registrations (member_id, season, formula, amount_cents) values ($1, $2, $3, $4)
@@ -187,35 +187,52 @@ export const PATCH = handle(async (request) => {
   return respond(token)
 })
 
-function readPaymentDay(value: unknown) {
-  const day = readDay(value, 'Cette date de virement n’est pas valide.')
-  if (day > getToday()) throw new HttpError(400, 'La date du virement ne peut pas être dans le futur.')
-  return day
+const isAmount = (value: unknown, min: number): value is number =>
+  Number.isInteger(value) && Number(value) >= min && Number(value) <= 1_000_000
+
+function readPayments(value: unknown): Payment[] {
+  if (!Array.isArray(value) || value.length > 50) throw new HttpError(400, 'Requête invalide.')
+  return value.map((payment: Body) => {
+    const amountCents = payment?.amountCents
+    if (!isAmount(amountCents, 1)) throw new HttpError(400, 'Indiquez un versement entre 0,01 et 10 000 €.')
+    const paidOn = readDay(payment?.paidOn, 'La date d’un versement n’est pas valide.')
+    if (paidOn > getToday()) throw new HttpError(400, 'La date d’un versement ne peut pas être dans le futur.')
+    return { amountCents, paidOn }
+  })
 }
 
-/** Dossier d'une saison : licence et règlement. */
+/** Dossier d'une saison : licence, cotisation et versements. */
 export const PUT = handle(async (request) => {
   await authorize(request)
   const body = await readBody(request)
   const id = readId(body?.id)
   const season = readSeason(body?.season)
-  const { licenceNumber, licenceValidated, amountCents, paidOn } = body ?? {}
+  const { licenceNumber, licenceValidated, amountCents } = body ?? {}
   if (typeof licenceNumber !== 'string' || licenceNumber.trim().length > 40) {
     throw new HttpError(400, 'Ce numéro de licence est trop long.')
   }
   if (typeof licenceValidated !== 'boolean') throw new HttpError(400, 'Requête invalide.')
-  if (
-    amountCents !== null &&
-    (typeof amountCents !== 'number' || !Number.isInteger(amountCents) || amountCents < 0 || amountCents > 1_000_000)
-  ) {
+  if (amountCents !== null && !isAmount(amountCents, 0)) {
     throw new HttpError(400, 'Indiquez un montant entre 0 et 10 000 €.')
   }
-  const { rowCount } = await getPool().query(
-    `update registrations set licence_number = $3, licence_validated = $4, amount_cents = $5, paid_on = $6
-     where member_id = $1 and season = $2`,
-    [id, season, licenceNumber.trim() || null, licenceValidated, amountCents, paidOn === null ? null : readPaymentDay(paidOn)],
-  )
-  if (!rowCount) throw new HttpError(404, 'Cette inscription n’existe plus. Rechargez la page.')
+  const payments = readPayments(body?.payments)
+  if (amountCents !== null && payments.reduce((sum, payment) => sum + payment.amountCents, 0) > amountCents) {
+    throw new HttpError(400, 'Les versements dépassent le montant de la cotisation.')
+  }
+  await transaction(async (db) => {
+    const { rowCount } = await db.query(
+      `update registrations set licence_number = $3, licence_validated = $4, amount_cents = $5
+       where member_id = $1 and season = $2`,
+      [id, season, licenceNumber.trim() || null, licenceValidated, amountCents],
+    )
+    if (!rowCount) throw new HttpError(404, 'Cette inscription n’existe plus. Rechargez la page.')
+    await db.query('delete from payments where member_id = $1 and season = $2', [id, season])
+    await db.query(
+      `insert into payments (member_id, season, amount_cents, paid_on)
+       select $1, $2, * from unnest($3::integer[], $4::date[])`,
+      [id, season, payments.map((payment) => payment.amountCents), payments.map(({ paidOn }) => paidOn)],
+    )
+  })
   return respond()
 })
 
