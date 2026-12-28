@@ -28,6 +28,7 @@ Après chaque modification :
 - TypeScript
 - lint
 - build
+- tests (`npm test`) ; toute nouvelle page arrive avec les siens
 - console
 - responsive
 

@@ -4,8 +4,8 @@ import { ROUTES } from '@/data/navigation'
 import { scheduleDays } from '@/data/schedule'
 import { getClubNow, getUpcomingSessions } from '@/lib/calendar'
 import { getCurrentSeason } from '@/lib/documents'
+import { getFormulas, getRegistration } from '@/lib/members'
 import { CancelledCourses } from '@/sections/espace/CancelledCourses'
-import { getFormulas, getRegistration } from '@/sections/espace/formulas'
 import { NextCourse } from '@/sections/espace/NextCourse'
 import { RegistrationCards } from '@/sections/espace/RegistrationCards'
 import type { MemberSpace } from '@/types'
@@ -22,7 +22,7 @@ export function MemberHome({ space: { members, ...changes } }: { space: MemberSp
   const upcoming = getUpcomingSessions({
     days: scheduleDays,
     changes,
-    formulas: getFormulas(members),
+    formulas: getFormulas(members, season),
     now: getClubNow(),
   })
   const cancelled = upcoming.filter((session) => session.cancelled !== undefined)
