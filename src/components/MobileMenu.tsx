@@ -178,7 +178,8 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
                   <span className="micro w-6 shrink-0 text-muted-foreground" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="overflow-hidden">
+                  {/* La marge intérieure laisse passer l'accent de « Actualités ». */}
+                  <span className="-mt-2 overflow-hidden pt-2">
                     <span
                       className="display block text-display-l leading-[1.2] transition-transform duration-300 ease-out-quart group-hover:translate-x-2"
                       data-menu-item
