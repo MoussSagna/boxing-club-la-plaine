@@ -12,7 +12,7 @@ export function CoursesIntro({ content }: { content: CoursesPageContent['intro']
   const ref = useRowReveal<HTMLDivElement>()
 
   return (
-    <Section theme="cream" spacing="large" aria-labelledby={TITLE_ID}>
+    <Section spacing="large" aria-labelledby={TITLE_ID}>
       <div ref={ref} className="grid-site gap-y-10">
         <div className="col-span-4 flex flex-col gap-6 md:col-span-8 lg:col-span-9 lg:gap-8">
           <SectionEyebrow data-row-fade>{content.eyebrow}</SectionEyebrow>

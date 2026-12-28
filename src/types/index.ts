@@ -186,6 +186,8 @@ export type HeroContent = {
     focalPoint?: { x: number; y: number }
     /** Point d'intérêt en cadrage vertical (mobile), si différent. */
     focalPointMobile?: { x: number; y: number }
+    /** Thème clair, à partir de 1024px. */
+    focalPointLight?: { x: number; y: number }
     treatment?: 'none' | 'monochrome' | 'contrast' | 'red'
     /** Voile de lisibilité sous le titre et le header. */
     overlay?: 'none' | 'soft' | 'strong'

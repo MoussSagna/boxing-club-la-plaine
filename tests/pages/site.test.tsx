@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SITE } from '@/data/site'
 import { REDUCED_MOTION_QUERY } from '@/lib/motion'
+import { THEME_KEY } from '@/lib/theme'
 import { getPath, router, setMedia, visit, watchErrors } from '../support/site'
 
 const SITEMAP = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url!)
@@ -182,7 +183,7 @@ describe('navigation', () => {
     await waitFor(() => expect(document.querySelector('dialog')!.open).toBe(false))
   })
 
-  it('l’en-tête prend la couleur de la section qui passe dessous', async () => {
+  it('l’en-tête est transparent sur la photo de l’accueil, puis plein', async () => {
     await visit('/')
     const header = document.querySelector('header')!
     const rect = (top: number, bottom: number) => ({ top, bottom }) as DOMRect
@@ -191,11 +192,44 @@ describe('navigation', () => {
     fireEvent.scroll(window)
     await waitFor(() => expect([header.dataset.theme, header.dataset.transparent]).toEqual(['dark', 'true']))
     const sections = [...document.querySelectorAll<HTMLElement>('main section[data-theme]')]
-    const cream = sections.find(({ dataset }) => dataset.theme === 'cream')!
-    cream.getBoundingClientRect = () => rect(-10, 500)
+    const next = sections.find(({ dataset }) => !dataset.header)!
+    next.getBoundingClientRect = () => rect(-10, 500)
     fireEvent.scroll(window)
-    await waitFor(() => expect([header.dataset.theme, header.dataset.transparent]).toEqual(['cream', 'false']))
+    await waitFor(() => expect([header.dataset.theme, header.dataset.transparent]).toEqual(['dark', 'false']))
   })
+})
+
+describe('thème clair et sombre', () => {
+  const header = () => document.querySelector<HTMLElement>('header')!
+  const sectionThemes = () => [
+    ...new Set([...document.querySelectorAll<HTMLElement>('main section[data-theme]')].map(({ dataset }) => dataset.theme)),
+  ]
+  const isTransparent = () => header().dataset.transparent
+
+  it('change toute la page avec le bouton de l’en-tête, sauf le pied de page', async () => {
+    await visit('/')
+    header().getBoundingClientRect = () => ({ top: 0, bottom: 80 }) as DOMRect
+    fireEvent.scroll(window)
+    await waitFor(() => expect(isTransparent()).toBe('true'))
+    expect([header().dataset.theme, sectionThemes()]).toEqual(['dark', ['dark']])
+
+    await userEvent.click(within(header()).getByRole('button', { name: 'Passer au thème clair' }))
+    expect([header().dataset.theme, sectionThemes(), isTransparent()]).toEqual(['cream', ['cream'], 'false'])
+    expect(document.querySelector('dialog')!.dataset.theme).toBe('cream')
+    expect(screen.getByRole('contentinfo').dataset.theme).toBe('dark')
+
+    await userEvent.click(within(header()).getByRole('button', { name: 'Passer au thème sombre' }))
+    expect([header().dataset.theme, sectionThemes(), isTransparent()]).toEqual(['dark', ['dark'], 'true'])
+  })
+
+  it.each(['/club', '/cours', '/coachs', '/planning', '/inscription', '/confidentialite'])(
+    'garde le choix sur %s',
+    async (path) => {
+      localStorage.setItem(THEME_KEY, 'light')
+      await visit(path)
+      expect([header().dataset.theme, sectionThemes()]).toEqual(['cream', ['cream']])
+    },
+  )
 })
 
 it('le site démarre dans la page d’index.html', async () => {

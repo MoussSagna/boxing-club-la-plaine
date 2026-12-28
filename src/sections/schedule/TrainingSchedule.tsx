@@ -11,8 +11,6 @@ import type { TrainingScheduleContent } from '@/types'
 
 type TrainingScheduleProps = {
   content: TrainingScheduleContent
-  /** `cream` : la feuille de planning. `dark` reste disponible. */
-  theme?: 'dark' | 'cream'
   /** Identifiant de la section (ancre). Doit être unique dans la page. */
   id?: string
 }
@@ -27,7 +25,6 @@ type TrainingScheduleProps = {
  */
 export function TrainingSchedule({
   content,
-  theme = 'cream',
   id = 'entrainements',
 }: TrainingScheduleProps) {
   const ref = useRef<HTMLElement>(null)
@@ -81,7 +78,6 @@ export function TrainingSchedule({
     <Section
       ref={ref}
       id={id}
-      theme={theme}
       spacing="large"
       aria-labelledby={titleId}
       // Filet plein en tête : sépare cette feuille de la section crème qui la précède.

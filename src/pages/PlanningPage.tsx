@@ -30,7 +30,7 @@ export function PlanningPage() {
         summary={`${scheduleDays.length} jours. ${sessionCount} séances.`}
       />
 
-      <Section theme="cream" spacing="medium" aria-labelledby={SHEET_TITLE_ID}>
+      <Section spacing="medium" aria-labelledby={SHEET_TITLE_ID}>
         <h2 id={SHEET_TITLE_ID} className="sr-only">
           {sheetTitle}
         </h2>
@@ -41,7 +41,6 @@ export function PlanningPage() {
 
       <PlanningCallout
         id="planning-coachs"
-        theme="cream"
         eyebrow={coaches.eyebrow}
         title={coaches.title}
         text={coaches.text}
@@ -50,7 +49,6 @@ export function PlanningPage() {
 
       <PlanningCallout
         id="planning-inscription"
-        theme="dark"
         size="xl"
         title={outro.title}
         text={outro.text}

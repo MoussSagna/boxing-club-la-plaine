@@ -27,7 +27,7 @@ export function CoachsPage() {
       <CoachesList coaches={currentCoaches} />
 
       {/* Sortie de page : le planning, puis l'inscription. */}
-      <Section theme="cream" spacing="large">
+      <Section spacing="large">
         <SectionHeader
           eyebrow={TRAINING_SCHEDULE.eyebrow}
           title={

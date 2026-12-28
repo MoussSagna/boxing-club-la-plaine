@@ -41,10 +41,10 @@ export function ClubHero({ content }: { content: ClubPageContent['hero'] }) {
             style={{ '--focal': `${focal.x}% ${focal.y}%` } as CSSProperties}
             imageClassName="object-(--focal)"
           >
-            {/* Mobile et tablet : le bas de la photo se fond dans le noir, sous le titre. */}
+            {/* Mobile et tablet : le bas de la photo se fond dans la page, sous le titre. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black to-transparent lg:hidden"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-background to-transparent lg:hidden"
             />
           </ImageReveal>
         </div>

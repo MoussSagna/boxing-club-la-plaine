@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { useSectionTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 
 const SPACING = {
@@ -9,7 +10,7 @@ const SPACING = {
 } as const
 
 type SectionProps = ComponentProps<'section'> & {
-  /** `dark` : fond noir, texte crème. `cream` : fond crème, texte noir. */
+  /** Par défaut, le thème choisi par la personne. `dark` ou `cream` l'impose (aperçus de /design-system). */
   theme?: 'dark' | 'cream'
   /** Respiration verticale. */
   spacing?: keyof typeof SPACING
@@ -18,19 +19,21 @@ type SectionProps = ComponentProps<'section'> & {
 }
 
 /**
- * Bloc de page. Pose le thème (tous les tokens sémantiques en découlent),
+ * Bloc de page, séparé du précédent par un filet. Pose le thème (tous les tokens sémantiques en découlent),
  * l'espacement vertical et le container.
  */
 export function Section({
-  theme = 'dark',
+  theme,
   spacing = 'medium',
   contained = true,
   className,
   children,
   ...props
 }: SectionProps) {
+  const chosen = useSectionTheme()
+
   return (
-    <section data-theme={theme} className={cn(SPACING[spacing], className)} {...props}>
+    <section data-theme={theme ?? chosen} className={cn('border-border [section+&]:border-t', SPACING[spacing], className)} {...props}>
       {contained ? <div className="container-site">{children}</div> : children}
     </section>
   )

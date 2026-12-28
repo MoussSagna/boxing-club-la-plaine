@@ -22,9 +22,10 @@ type HeroMediaProps = {
   treatment?: MediaTreatment
   /**
    * Voile sombre garantissant la lisibilité du titre et du header transparent.
+   * `light` : thème clair, seul le bord bas se fond dans la page.
    * `soft` : photographie déjà sombre. `strong` : photographie claire ou chargée.
    */
-  overlay?: 'none' | 'soft' | 'strong'
+  overlay?: 'none' | 'soft' | 'strong' | 'light'
   grain?: boolean
   vignette?: boolean
   className?: string
@@ -37,6 +38,11 @@ type HeroMediaProps = {
  */
 const OVERLAYS = {
   none: null,
+  light: {
+    veil: '',
+    bottom: 'from-background from-2% to-transparent to-35%',
+    top: 'hidden',
+  },
   soft: {
     veil: 'bg-black/20',
     bottom: 'from-black via-black/40 via-40% to-transparent lg:from-black/80',
@@ -72,7 +78,7 @@ export function HeroMedia({
       <MediaFrame
         {...media}
         priority
-        className="size-full"
+        className="absolute inset-0"
         style={
           {
             '--focal': toPosition(focalPoint),

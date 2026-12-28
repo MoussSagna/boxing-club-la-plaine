@@ -7,6 +7,7 @@ import { AppLink } from '@/components/ui/link'
 import { CTA_NAV, MAIN_NAV, ROUTES, SECONDARY_NAV } from '@/data/navigation'
 import { SITE } from '@/data/site'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useSectionTheme } from '@/hooks/useTheme'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { DISTANCE, DURATION, EASE, STAGGER } from '@/lib/motion'
 
@@ -32,6 +33,7 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
   const reducedMotion = useReducedMotion()
+  const theme = useSectionTheme()
 
   // La timeline est construite une fois, en pause ; elle est jouée ou inversée ensuite.
   useGSAP(
@@ -115,7 +117,7 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
     onClose()
   }
 
-  // Clic sur un lien : fermeture immédiate. Le rideau de transition de page (noir lui aussi)
+  // Clic sur un lien : fermeture immédiate. Le rideau de transition de page (de la même couleur)
   // prend le relais sans rupture, et le focus peut aller sur le contenu de la nouvelle page.
   function handleNavigate() {
     dialogRef.current?.close()
@@ -128,7 +130,7 @@ export function MobileMenu({ id, open, onClose }: MobileMenuProps) {
       aria-label="Menu"
       onCancel={handleCancel}
       onClose={onClose}
-      data-theme="dark"
+      data-theme={theme}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain backdrop:bg-transparent"
     >
       <div className="container-site flex min-h-full flex-col pb-6">
