@@ -33,8 +33,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Cours', href: ROUTES.cours },
   { label: 'Planning', href: ROUTES.planning },
   { label: 'Coachs', href: ROUTES.coachs },
-  // « Actualités » est retiré de la navigation pour le moment (demande du client).
-  // La route /actualites existe toujours : il suffit de remettre l'entrée ici.
+  { label: 'Actualités', href: ROUTES.actualites },
 ]
 
 /** Liens secondaires (menu mobile + footer). */

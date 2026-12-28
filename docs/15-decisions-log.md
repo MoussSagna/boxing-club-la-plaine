@@ -837,7 +837,7 @@ Chaque décision doit contenir :
 **Raison :** textes courts et peu nombreux ; une page par article pourra venir plus tard.
 **Statut :** à valider.
 
-### Absente du menu pour l'instant
-**Décision :** la page n'est ni dans le menu, ni dans le plan du site.
-**Raison :** l'onglet a été retiré à la demande du client ; il se remet dans `src/data/navigation.ts` et `public/sitemap.xml`.
-**Statut :** à confirmer par le client.
+### Onglet « Actualités » remis
+**Décision :** la page revient dans le menu, le pied de page et le plan du site.
+**Raison :** demande du client, maintenant que le bureau peut y publier. Remplace le retrait décidé auparavant.
+**Statut :** appliqué.

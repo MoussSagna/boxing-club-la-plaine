@@ -11,7 +11,7 @@ import { getPath, router, setMedia, visit, watchErrors } from '../support/site'
 const SITEMAP = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url!)
 const PAGES = SITEMAP.map((url) => new URL(url).pathname)
 /** Pages qui existent sans être annoncées aux moteurs de recherche. */
-const HIDDEN = ['/actualites', '/connexion', '/espace', '/admin', '/design-system']
+const HIDDEN = ['/connexion', '/espace', '/admin', '/design-system']
 
 const getMeta = (selector: string) => document.head.querySelector(selector)?.getAttribute('content')
 const isInPublic = (path: string) => existsSync(join('public', decodeURIComponent(path)))
@@ -61,7 +61,8 @@ describe.each(PAGES)('page %s', (path) => {
     const errors = watchErrors()
     setMedia(REDUCED_MOTION_QUERY, true)
     await visit(path)
-    expect(document.querySelector('main')?.textContent.length).toBeGreaterThan(100)
+    // Les actualités viennent de la base, vide ici : la page n'a que son titre et un message.
+    expect(document.querySelector('main')?.textContent.length).toBeGreaterThan(path === '/actualites' ? 50 : 100)
     expect(errors).not.toHaveBeenCalled()
   })
 })

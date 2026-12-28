@@ -397,7 +397,7 @@ Mots mis en évidence (LISIBLEMENT, SIGNEZ, UNIQUEMENT) : par la graisse, pas se
 
 ## Évolutions communes
 - `AppLink` reconnaît les fichiers servis par le site (PDF) : lien simple, nouvelle fenêtre, annoncé « PDF, nouvelle fenêtre ».
-- Navigation : l'onglet « Actualités » est retiré du header, du menu mobile, du pied de page et du sitemap. La route `/actualites` existe toujours.
+- Navigation : l'onglet « Actualités », retiré un temps, est revenu avec le blog du club (décision du 2026-12-28).
 
 ---
 
