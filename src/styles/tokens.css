@@ -121,6 +121,8 @@
   --accent-text: var(--color-cream);
 }
 
+/* `light` : thème clair des espaces adhérent et bureau, choisi par la personne (useTheme). */
+[data-theme='light'],
 [data-theme='cream'] {
   --background: var(--color-cream);
   --foreground: var(--color-black);
@@ -129,6 +131,11 @@
   --ring: var(--color-black);
   /* Rouge sur crème = 5:1 → utilisable en petit texte. */
   --accent-text: var(--color-red);
+}
+
+/* Sur le fond crème du thème clair, les cartes passent en blanc. */
+[data-theme='light'] [data-theme='cream'] {
+  --background: var(--color-white);
 }
 
 :root {

@@ -2,9 +2,11 @@ import { LogOut, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
+import { ThemeSwitch } from '@/components/ThemeSwitch'
 import { AppLink } from '@/components/ui/link'
 import { ROUTES } from '@/data/navigation'
 import { SITE } from '@/data/site'
+import { useTheme } from '@/hooks/useTheme'
 
 type SpaceShellProps = {
   /** Nom de l'espace, pour les lecteurs d'écran. */
@@ -19,11 +21,12 @@ type SpaceShellProps = {
 /** Cadre des espaces adhérent et bureau : menu à gauche sur ordinateur, en bas de l'écran sur téléphone. */
 export function SpaceShell({ label, menu, identity, onSignOut, children }: SpaceShellProps) {
   const [error, setError] = useState('')
+  const [theme] = useTheme()
 
   const leave = () => onSignOut().catch((cause: Error) => setError(cause.message))
 
   return (
-    <div data-theme="dark" className="min-h-dvh text-base lg:flex">
+    <div data-theme={theme} className="min-h-dvh text-base lg:flex">
       <header className="flex items-center justify-between gap-6 border-border px-(--gutter) py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:border-r lg:px-4.5 lg:py-6">
         <AppLink href={ROUTES.home} className="flex items-center gap-3">
           <Logo className="size-13" alt={`${SITE.name}, retour au site`} />
@@ -49,15 +52,16 @@ export function SpaceShell({ label, menu, identity, onSignOut, children }: Space
             </NavLink>
           ))}
         </nav>
-        <div className="lg:mt-auto lg:border-t lg:border-border lg:pt-4">
-          <p className="hidden px-3.5 text-sm break-words text-muted-foreground lg:block">{identity}</p>
+        <div className="flex flex-wrap items-center justify-end gap-x-2 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-0">
+          <ThemeSwitch />
+          <p className="hidden border-t border-border px-3.5 pt-4 text-sm break-words text-muted-foreground lg:mt-4 lg:block">{identity}</p>
           <button
             type="button"
             onClick={() => void leave()}
-            className="flex min-h-11 cursor-pointer items-center gap-3.5 text-sm lg:px-3.5"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-3.5 text-sm lg:justify-start lg:px-3.5"
           >
             <LogOut aria-hidden className="size-5" />
-            Se déconnecter
+            <span className="sr-only lg:not-sr-only">Se déconnecter</span>
           </button>
           <p role="alert" className="text-sm font-semibold empty:hidden lg:px-3.5">
             {error}
