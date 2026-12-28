@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { act, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { LIGHT_QUERY, THEME_KEY } from '@/hooks/useTheme'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LIGHT_QUERY, setTheme, syncDocumentTheme, THEME_KEY } from '@/lib/theme'
 import { api, openPage, setCookie } from '../support/browser'
 import { setMedia } from '../support/media'
 import { createConnectedMember } from '../support/members'
@@ -93,5 +94,67 @@ describe('thème des espaces', () => {
     // Un choix enregistré remplace celui de la visite.
     await user.click(choice('Sombre'))
     expect(getTheme()).toBe('dark')
+  })
+})
+
+describe('thème de la connexion', () => {
+  it.each([
+    ['/connexion', 'Mot de passe', 'cream'],
+    ['/admin', 'Mot de passe du bureau', 'light'],
+  ])('garde le choix sur %s', async (path, field, expected) => {
+    localStorage.setItem(THEME_KEY, 'light')
+    openPage(path)
+    await screen.findByLabelText(field)
+    expect(screen.getByRole('main').dataset.theme).toBe(expected)
+  })
+})
+
+describe('thème du document', () => {
+  const root = document.documentElement
+  const bar = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content
+  const html = readFileSync('index.html', 'utf8')
+  let stop = () => {}
+
+  beforeEach(() => {
+    delete root.dataset.mode
+    document.head.innerHTML = /<meta name="theme-color"[^>]*>/.exec(html)![0]
+  })
+  afterEach(() => {
+    stop()
+    document.head.innerHTML = ''
+    delete root.dataset.mode
+  })
+
+  it('met la page et la barre du navigateur au thème choisi', () => {
+    stop = syncDocumentTheme()
+    expect([root.dataset.mode, bar()]).toEqual(['dark', '#0A0A0A'])
+    setMedia(LIGHT_QUERY, true)
+    expect([root.dataset.mode, bar()]).toEqual(['light', '#F1EDE3'])
+    setTheme('dark')
+    expect([root.dataset.mode, bar()]).toEqual(['dark', '#0A0A0A'])
+  })
+
+  // Le script d'index.html recopie la règle de `theme.ts` : les deux doivent toujours s'accorder.
+  it.each([
+    { saved: null, light: false },
+    { saved: null, light: true },
+    { saved: 'light', light: false },
+    { saved: 'dark', light: true },
+    { saved: 'violet', light: true },
+    { saved: 'refusé', light: true },
+  ])('le script d’index.html donne le même thème ($saved, appareil clair : $light)', ({ saved, light }) => {
+    setMedia(LIGHT_QUERY, light)
+    if (saved) localStorage.setItem(THEME_KEY, saved)
+    const spy = vi.spyOn(Storage.prototype, 'getItem')
+    if (saved === 'refusé') {
+      spy.mockImplementation(() => {
+        throw new DOMException('refusé', 'SecurityError')
+      })
+    }
+    new Function(/<script>([\s\S]*?)<\/script>/.exec(html)![1]!)()
+    const first = [root.dataset.mode, bar()]
+    stop = syncDocumentTheme()
+    expect(first).toEqual([root.dataset.mode, bar()])
+    spy.mockRestore()
   })
 })

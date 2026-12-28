@@ -22,7 +22,7 @@ export function ClubSpirit({ content }: { content: ClubPageContent['spirit'] }) 
   const connector = title.connector.split(' ')
 
   return (
-    <Section theme="cream" spacing="large" aria-labelledby={TITLE_ID}>
+    <Section spacing="large" aria-labelledby={TITLE_ID}>
       <div ref={ref} className="grid-site gap-y-10 lg:gap-y-16">
         <SectionEyebrow data-row-fade className="col-span-4 md:col-span-8 lg:col-span-12">
           {content.eyebrow}

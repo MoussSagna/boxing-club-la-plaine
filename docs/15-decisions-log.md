@@ -856,3 +856,18 @@ Chaque décision doit contenir :
 **Raison :** aucun compte ni appel au serveur n'est nécessaire.
 **Impact :** le choix vaut pour un navigateur, pas pour tous les appareils d'une personne.
 **Statut :** appliqué.
+
+### Un seul thème par page sur le site public et la connexion
+**Décision :** toutes les sections suivent le thème choisi, au lieu d'alterner noir et crème ; un filet sépare les sections. Le bouton lune / soleil est dans l'en-tête, qui ne change plus de couleur d'une section à l'autre. Le pied de page reste noir dans les deux thèmes.
+**Raison :** maquette validée ; un thème sombre avec de grands blocs crème n'en serait pas un.
+**Statut :** appliqué.
+
+### Accueil clair : la photo en bandeau
+**Décision :** en clair, la photo est un bandeau sous l'en-tête et le titre se lit dessous, en noir sur crème. En sombre, elle reste plein cadre.
+**Raison :** le titre noir ne serait pas lisible sur la photo.
+**Statut :** appliqué.
+
+### Thème posé avant le premier affichage
+**Décision :** un petit script dans `index.html` pose `data-mode` sur `<html>` ; `src/lib/theme.ts` prend le relais. Un test vérifie que les deux donnent le même résultat.
+**Raison :** éviter un éclair noir au chargement pour qui a choisi le thème clair.
+**Statut :** appliqué.

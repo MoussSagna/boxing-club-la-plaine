@@ -53,7 +53,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
         </p>
       </form>
 
-      <div className="flex items-center gap-4 rounded-card border border-grey/50 bg-black px-4.5 py-4 text-sm">
+      <div className="flex items-center gap-4 rounded-card border border-border bg-background px-4.5 py-4 text-sm">
         <Users aria-hidden className="size-7 shrink-0" />
         <p>
           <span className="font-semibold">Pas encore de compte ?</span>

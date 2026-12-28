@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Accent } from '@/components/SectionTitle'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useSectionTheme } from '@/hooks/useTheme'
 import { gsap, refreshScrollTriggers } from '@/lib/gsap'
 import { DISTANCE, DURATION, EASE, STAGGER } from '@/lib/motion'
 
@@ -27,13 +28,13 @@ function getInternalTarget(event: MouseEvent) {
 }
 
 /**
- * Transition de page « rideau » : un écran noir portant le nom du club monte,
+ * Transition de page « rideau » : un écran uni portant le nom du club monte,
  * la page change dessous, puis le rideau s'efface vers le haut (0,9s au total).
  *
  * - Clic sur un lien interne : rideau → changement de route → levée du rideau.
  * - Précédent / suivant du navigateur : la route change tout de suite (on ne retarde
  *   jamais l'historique), le rideau est posé d'un coup puis levé.
- * - Lien du menu mobile : le rideau est posé d'un coup sous le menu noir, sans rupture.
+ * - Lien du menu mobile : le rideau est posé d'un coup sous le menu, sans rupture.
  * - Chargement direct, refresh, deep link : pas de rideau, simple fondu.
  * - Reduced motion : pas de rideau, navigation immédiate, fondu court.
  *
@@ -49,6 +50,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const reducedMotion = useReducedMotion()
+  const theme = useSectionTheme()
 
   const previousPathname = useRef<string | null>(null)
   const busy = useRef(false)
@@ -175,7 +177,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       <div
         ref={curtainRef}
         aria-hidden="true"
-        data-theme="dark"
+        data-theme={theme}
         data-page-curtain
         className="pointer-events-none invisible fixed inset-0 z-60 flex items-center justify-center"
       >

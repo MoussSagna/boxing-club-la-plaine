@@ -42,6 +42,8 @@ export const HOME_HERO: HeroContent = {
     alt: 'Séance d’entraînement : un boxeur de dos au premier plan, d’autres travaillent en binômes dans la salle.',
     // Desktop : boxeur du premier plan à gauche, groupe au centre, profondeur de la salle.
     focalPoint: { x: 35, y: 30 },
+    // Thème clair : bandeau plus bas, on remonte vers les visages.
+    focalPointLight: { x: 35, y: 8 },
     // Mobile et tablet : le cadre est plus étroit ; on garde le boxeur du premier plan et le binôme central.
     focalPointMobile: { x: 39, y: 30 },
     treatment: 'none',

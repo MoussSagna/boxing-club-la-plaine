@@ -74,7 +74,7 @@ export function PasswordField({ label, hint, ...props }: PasswordFieldProps) {
 /** Toujours présent, pour que le message soit annoncé dès qu'il apparaît. */
 export function FormError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-control border border-primary bg-black px-4 py-3 text-sm font-semibold empty:hidden">
+    <p role="alert" className="rounded-control border border-primary bg-background px-4 py-3 text-sm font-semibold empty:hidden">
       {children}
     </p>
   )

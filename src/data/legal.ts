@@ -118,6 +118,7 @@ export const PRIVACY_POLICY: LegalPageContent = {
         'La visite de ce site ne dépose aucun cookie. Aucun consentement n’est donc demandé.',
         'Les adhérents et le bureau du club ont un cookie de connexion lorsqu’ils se connectent. Il est strictement nécessaire à cet accès, ne sert à aucun suivi et expire au bout de trente jours pour les adhérents, sept jours pour le bureau.',
         'Pour retrouver votre position dans une page lorsque vous revenez en arrière, le site mémorise la position de défilement dans votre navigateur. Cette information ne contient aucune donnée personnelle, n’est transmise à personne et disparaît à la fermeture de l’onglet.',
+        'Si vous choisissez le thème clair ou sombre, ce choix est gardé dans votre navigateur. Il n’est transmis à personne et y reste jusqu’à ce que vous effaciez les données du site.',
       ],
     },
     {

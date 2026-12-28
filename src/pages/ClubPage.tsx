@@ -34,7 +34,6 @@ export function ClubPage() {
       <ClubNext content={CLUB_PAGE.next} />
       <PlanningCallout
         id="club-cloture"
-        theme="cream"
         size="xl"
         title={outro.title}
         text={outro.text}

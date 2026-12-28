@@ -22,7 +22,7 @@ export function RegistrationTrial({ documents }: { documents: PublicDocument[] }
   const formHref = documents.find(({ id }) => id === TRIAL_FORM_ID)?.href
 
   return (
-    <Section id="essai" theme="cream" spacing="large" aria-labelledby={TITLE_ID} className="scroll-mt-(--header-height)">
+    <Section id="essai" spacing="large" aria-labelledby={TITLE_ID} className="scroll-mt-(--header-height)">
       <div ref={ref} className="grid-site gap-y-10">
         <div className="col-span-4 flex flex-col gap-6 md:col-span-8 lg:col-span-6 lg:gap-8">
           <SectionEyebrow data-row-fade>{trial.eyebrow}</SectionEyebrow>
