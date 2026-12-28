@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api, cookies, openPage, setCookie, setToday } from '../support/browser'
 import { createConnectedMember, createMember, PERSON, SEASON } from '../support/members'
@@ -108,7 +108,7 @@ describe('page Adhérents', () => {
   it('cherche sans accents, filtre par statut et change de saison', async () => {
     await createMember(admin, { firstName: 'Élodie', email: 'elodie@exemple.fr' })
     await createMember(admin, { firstName: 'Yanis', email: 'yanis@exemple.fr' })
-    await sql(`update registrations set licence_validated = true, paid_on = '2026-09-15'
+    await sql(`update registrations set licence_validated = true, amount_cents = 0
       where member_id = (select id from members where first_name = 'Yanis')`)
     await sql(`update access_links set expires_at = now() - interval '1 day'`)
     const { user } = await openMembers()
@@ -158,7 +158,7 @@ describe('page Inscriptions', () => {
     return page
   }
 
-  it('enregistre la licence et le virement, puis range le dossier dans les complets', async () => {
+  it('enregistre la licence et le paiement, puis range le dossier dans les complets', async () => {
     const { id } = await createMember(admin)
     await createMember(admin, { firstName: 'Noah' })
     const { user } = await openRegistrations()
@@ -171,17 +171,19 @@ describe('page Inscriptions', () => {
     expect(amount.value).toBe('360')
     await user.clear(amount)
     await user.type(amount, '180.55')
-    await user.click(screen.getByLabelText('Virement reçu'))
-    expect(screen.getByLabelText<HTMLInputElement>('Date du virement').value).toBe('2026-12-27')
+    await user.click(button('Ajouter un versement'))
+    expect(screen.getByLabelText<HTMLInputElement>('Versé (€)').value).toBe('180.55')
+    expect(screen.getByLabelText<HTMLInputElement>('Reçu le').value).toBe('2026-12-27')
     await user.click(button('Enregistrer'))
 
     await waitForMessage('Camille Exemple : dossier enregistré.')
     expect(
       await sql(
-        `select licence_number, licence_validated, amount_cents, paid_on::text from registrations where member_id = $1`,
+        `select licence_number, licence_validated, registrations.amount_cents, payments.amount_cents as paid, payments.paid_on::text
+         from registrations join payments using (member_id, season) where member_id = $1`,
         [id],
       ),
-    ).toEqual([{ licence_number: 'A123', licence_validated: true, amount_cents: 18_055, paid_on: '2026-12-27' }])
+    ).toEqual([{ licence_number: 'A123', licence_validated: true, amount_cents: 18_055, paid: 18_055, paid_on: '2026-12-27' }])
 
     await user.click(button('Complets (1)'))
     expect(getRows()).toEqual([expect.stringMatching(/Camille.*Licence validée.*Paiement reçu/)])
@@ -189,16 +191,49 @@ describe('page Inscriptions', () => {
     expect(getRows()).toEqual([expect.stringMatching(/Noah.*Licence à valider.*Paiement en attente/)])
   })
 
-  it('retire un virement coché par erreur, et accepte un montant vide', async () => {
+  it('déduit chaque versement du total, et garde le reste à payer', async () => {
     await createMember(admin)
-    await sql(`update registrations set paid_on = '2026-09-15'`)
     const { user } = await openRegistrations()
+    const getBalance = () => screen.getByText(/Déjà versé|dépassent/).textContent.replace(/[\u00a0\u202f]/g, ' ')
     await user.click(button(/le dossier de Camille/))
-    await user.click(screen.getByLabelText('Virement reçu'))
-    await user.clear(screen.getByLabelText(/Montant/))
+    expect(getBalance()).toBe('Déjà versé : 0 €. Reste à payer : 360 €.')
+
+    await user.click(button('Ajouter un versement'))
+    const first = screen.getByLabelText('Versé (€)')
+    await user.clear(first)
+    await user.type(first, '120')
+    expect(getBalance()).toBe('Déjà versé : 120 €. Reste à payer : 240 €.')
+
+    await user.click(button('Ajouter un versement'))
+    const second = screen.getAllByLabelText<HTMLInputElement>('Versé (€)')[1]!
+    expect(second.value).toBe('240')
+    await user.type(second, '0')
+    expect(getBalance()).toBe('Les versements dépassent la cotisation de 2 160 €.')
+    await user.click(button('Enregistrer'))
+    await waitForMessage('Les versements dépassent le montant de la cotisation.')
+
+    await user.click(button('Retirer le versement 2'))
+    const [day] = screen.getAllByLabelText('Reçu le')
+    fireEvent.change(day!, { target: { value: '2026-10-05' } })
     await user.click(button('Enregistrer'))
     await waitForMessage('Camille Exemple : dossier enregistré.')
-    expect(await sql('select paid_on, amount_cents from registrations')).toEqual([{ paid_on: null, amount_cents: null }])
+    expect(await sql('select amount_cents, paid_on::text from payments')).toEqual([
+      { amount_cents: 12_000, paid_on: '2026-10-05' },
+    ])
+    expect(getRow('Camille').textContent).toMatch(/Reste 240\s€/)
+    button('Paiement en attente (1)')
+  })
+
+  it('accepte un versement quand la cotisation n’est pas connue', async () => {
+    await createMember(admin, { formula: '6-11' })
+    const { user } = await openRegistrations()
+    await user.click(button(/le dossier de Camille/))
+    await user.click(button('Ajouter un versement'))
+    await user.type(screen.getByLabelText('Versé (€)'), '50')
+    screen.getByText(/Indiquez la cotisation pour calculer le reste/)
+    await user.click(button('Enregistrer'))
+    await waitForMessage('Camille Exemple : dossier enregistré.')
+    expect(getRow('Camille').textContent).toMatch(/50\s€ reçus, montant à préciser/)
   })
 
   it('ferme le dossier, et prévient quand la saison ou la liste est vide', async () => {
@@ -206,7 +241,7 @@ describe('page Inscriptions', () => {
     const { user } = await openRegistrations()
     await user.click(button(/le dossier de Camille/))
     await user.click(button('Fermer'))
-    expect(screen.queryByLabelText('Virement reçu')).toBeNull()
+    expect(screen.queryByLabelText('Licence validée')).toBeNull()
     await user.click(button('Complets (0)'))
     screen.getByText('Aucun dossier dans cette liste.')
     await user.selectOptions(screen.getByLabelText('Saison'), '2025-2026')

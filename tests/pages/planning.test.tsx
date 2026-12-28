@@ -184,9 +184,14 @@ describe('espace adhérent', () => {
     await createMember(admin, { firstName: 'Noah', formula: '6-11' })
     await createMember(admin, { firstName: 'Zoé', season: '2025-2026' })
     await sql(
-      `update registrations set licence_number = 'A1', licence_validated = true, amount_cents = 36050, paid_on = '2026-09-01'
+      `update registrations set licence_number = 'A1', licence_validated = true, amount_cents = 36050
        where member_id = $1`,
       [id],
+    )
+    await sql(
+      `insert into payments (member_id, season, amount_cents, paid_on)
+       values ($1, $2, 12000, '2026-09-01'), ($1, $2, 10050, '2026-10-01')`,
+      [id, SEASON],
     )
     setCookie(cookie)
     openPage('/espace')
@@ -194,10 +199,20 @@ describe('espace adhérent', () => {
       (await screen.findByRole('region', { name })).textContent.replace(/[\u00a0\u202f]/g, ' ')
     await screen.findByText('Bonjour,')
     expect(await read('Camille Exemple')).toMatch(
-      new RegExp(`Saison ${SEASON}.*N° A1Validée.*360,50 €ReçuVirement reçu le 1er septembre 2026`),
+      new RegExp(`Saison ${SEASON}.*N° A1Validée.*360,50 €Reste 140 €120 € reçus le 1er septembre 2026100,50 € reçus le 1er octobre 2026.*Trouver le RIB`),
     )
     expect(await read('Noah Exemple')).toMatch(/6\/11 ans.*Numéro à venirEn attente.*Montant à venirEn attente.*Trouver le RIB/)
     expect(await read('Zoé Exemple')).toContain('Pas encore d’inscription pour cette saison.')
+  })
+
+  it('ne demande plus rien une fois la cotisation réglée', async () => {
+    const { cookie, id } = await createConnectedMember(admin)
+    await sql(`insert into payments (member_id, season, amount_cents, paid_on) values ($1, $2, 36000, '2026-09-01')`, [id, SEASON])
+    setCookie(cookie)
+    openPage('/espace')
+    const { textContent } = await screen.findByRole('region', { name: 'Camille Exemple' })
+    expect(textContent).toContain('Reçu')
+    expect(textContent).not.toContain('Trouver le RIB')
   })
 
   it('prévient quand le compte ne suit personne', async () => {

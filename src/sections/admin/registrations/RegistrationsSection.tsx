@@ -6,7 +6,7 @@ import { useMembers } from '@/hooks/useMembers'
 import { updateRegistration, type RegistrationInput } from '@/lib/admin-api'
 import { FORMULAS } from '@/lib/calendar'
 import { getCurrentSeason, getSeasons } from '@/lib/documents'
-import { getRegistration } from '@/lib/members'
+import { formatAmount, getBalance, getRegistration } from '@/lib/members'
 import { cn } from '@/lib/utils'
 import { ActionMessage } from '@/sections/admin/ActionMessage'
 import { RegistrationForm } from '@/sections/admin/registrations/RegistrationForm'
@@ -18,9 +18,24 @@ type Filter = 'all' | 'licence' | 'payment' | 'complete'
 const FILTERS: { id: Filter; label: string; keep: (registration: Registration) => boolean }[] = [
   { id: 'all', label: 'Tous', keep: () => true },
   { id: 'licence', label: 'Licence à valider', keep: (item) => !item.licenceValidated },
-  { id: 'payment', label: 'Paiement en attente', keep: (item) => !item.paidOn },
-  { id: 'complete', label: 'Complets', keep: (item) => item.licenceValidated && item.paidOn !== null },
+  { id: 'payment', label: 'Paiement en attente', keep: (item) => !getBalance(item).settled },
+  { id: 'complete', label: 'Complets', keep: (item) => item.licenceValidated && getBalance(item).settled },
 ]
+
+function PaymentBadge({ registration }: { registration: Registration }) {
+  const { paid, remaining, settled } = getBalance(registration)
+  return (
+    <StatusBadge done={settled}>
+      {settled
+        ? 'Paiement reçu'
+        : paid === 0
+          ? 'Paiement en attente'
+          : remaining === null
+            ? `${formatAmount(paid)} reçus, montant à préciser`
+            : `Reste ${formatAmount(remaining)}`}
+    </StatusBadge>
+  )
+}
 
 /** Licences et paiements d'une saison. Les personnes s'ajoutent depuis la page Adhérents. */
 export function RegistrationsSection({ onExpired }: { onExpired: (notice: string) => void }) {
@@ -128,9 +143,7 @@ export function RegistrationsSection({ onExpired }: { onExpired: (notice: string
                       </StatusBadge>
                     </td>
                     <td>
-                      <StatusBadge done={registration.paidOn !== null}>
-                        {registration.paidOn ? 'Paiement reçu' : 'Paiement en attente'}
-                      </StatusBadge>
+                      <PaymentBadge registration={registration} />
                     </td>
                     <td>
                       <button
